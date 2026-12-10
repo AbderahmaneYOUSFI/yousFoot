@@ -19,5 +19,7 @@ urlpatterns = [
     path("matchs/<int:pk>/score/", views.match_score, name="match-score"),
     path("matchs/<int:pk>/supprimer/", views.match_supprimer, name="match-supprimer"),
     path("classement/", views.classement, name="classement"),
+    path("recherche/", views.recherche, name="recherche"),
+    path("api/recherche/", views.RechercheView.as_view(), name="api-recherche"),
     path("api/", include(router.urls)),
 ]

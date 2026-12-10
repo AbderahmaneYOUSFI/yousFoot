@@ -2,7 +2,7 @@
 
 Application web de gestion d'un tournoi de football : équipes, joueurs, matchs et classement.
 
-- **Stack :** Python 3.13, Django 4.2 LTS, Django REST Framework 3.14, Bootstrap 5, SQLite (dev) / PostgreSQL 16 (Docker), gunicorn + whitenoise.
+- **Stack :** Python 3.13, Django 4.2 LTS, Django REST Framework 3.14, Bootstrap 5, SQLite (dev) / PostgreSQL 16 (Docker), Elasticsearch 8.11 (recherche), gunicorn + whitenoise.
 - **Code :** dossier [`django_tournoi/`](django_tournoi/).
 
 > Django 4.2.30 est utilisé au lieu de 4.2.6 : c'est la même version majeure (Django 4, LTS),
@@ -14,14 +14,14 @@ Prérequis : Docker et Docker Compose.
 
 ```bash
 cp .env.example .env          # optionnel : valeurs par défaut utilisables telles quelles
-docker compose up -d --build  # PostgreSQL 16 + Django (gunicorn) sur http://localhost:8000
+docker compose up -d --build  # PostgreSQL 16 + Elasticsearch 8.11 + Django (gunicorn) sur http://localhost:8000
 docker compose exec web python manage.py createsuperuser   # accès à /admin/
-docker compose exec web python manage.py test              # 118 tests, sur PostgreSQL
+docker compose exec web python manage.py test              # 141 tests, sur PostgreSQL + Elasticsearch
 docker compose down           # arrêt (ajouter -v pour supprimer les données)
 ```
 
 Au démarrage, le conteneur `web` attend que PostgreSQL soit prêt (healthcheck), applique les migrations
-et collecte les fichiers statiques (servis par whitenoise). Le conteneur tourne avec un utilisateur non-root.
+collecte les fichiers statiques (servis par whitenoise) et reconstruit l'index Elasticsearch depuis la base. Le conteneur tourne avec un utilisateur non-root.
 
 ## Installation et lancement (local, sans Docker)
 
@@ -41,6 +41,7 @@ python manage.py runserver
 | http://127.0.0.1:8000/joueurs/ | Liste, création et affectation des joueurs |
 | http://127.0.0.1:8000/matchs/ | Matchs : création, saisie des scores, génération du calendrier |
 | http://127.0.0.1:8000/classement/ | Classement (points, différence de buts, buts marqués) |
+| http://127.0.0.1:8000/recherche/ | Recherche d'équipes et de joueurs (résultats en direct) |
 | http://127.0.0.1:8000/api/ | API REST navigable (DRF) |
 | http://127.0.0.1:8000/admin/ | Administration Django (`python manage.py createsuperuser`) |
 
@@ -57,12 +58,13 @@ python manage.py runserver
 | GET, PUT, PATCH, DELETE | `/api/matchs/{id}/` | Détail d'un match, saisie ou correction du score |
 | POST | `/api/matchs/generer-calendrier/` | Action personnalisée : crée les rencontres manquantes |
 | GET | `/api/classement/` | Classement avec rang et statistiques |
+| GET | `/api/recherche/?q=&poste=&type=` | Recherche d'équipes et de joueurs (Elasticsearch, repli en base) |
 
 ## Tests
 
 ```bash
 cd django_tournoi
-python manage.py test                            # 118 tests
+python manage.py test                            # 141 tests (8 nécessitent Elasticsearch, ignorés hors Docker)
 coverage run manage.py test && coverage report   # couverture : 99 %
 ```
 
@@ -88,6 +90,21 @@ coverage run manage.py test && coverage report   # couverture : 99 %
 | Classement trié par points, puis départage | `test_classement.py` — `ClassementServiceTests` |
 | Scores correctement affichés | `test_match.py` — `MatchFrontTests`, `test_classement.py` — `ClassementPageTests` |
 | Stats synchronisées depuis l'administration | `test_admin.py` |
+| Bonus : recherche par noms et postes (Elasticsearch + API DRF) | `test_recherche.py` |
+
+## Recherche avancée (Elasticsearch)
+
+- **Indexation automatique.** Équipes et joueurs sont indexés par `django-elasticsearch-dsl` à chaque écriture ;
+  les joueurs sont ré-indexés quand leur équipe est renommée ou supprimée.
+- **Recherche tolérante.** Insensible aux accents et à la casse (`mbappe` → Mbappé, `bulka` → Bułka),
+  aux fautes de frappe (`mbape`, `donaruma`) et dès les premières lettres (`nic` → OGC Nice).
+  Recherche par nom de joueur, nom d'équipe, ville et poste ; filtre exact `?poste=gardien`.
+- **Résilience.** La base de données reste la source de vérité. Si Elasticsearch est indisponible,
+  l'API répond quand même via une recherche SQL (`"moteur": "base de données"`), et les écritures
+  n'échouent jamais à cause de l'indexation (l'erreur est journalisée).
+  Reconstruction de l'index : `python manage.py search_index --rebuild -f`.
+- **Tests isolés.** Les tests utilisent des index préfixés `test_` ; les tests d'intégration Elasticsearch
+  s'exécutent quand le service répond (Docker) et sont ignorés sinon.
 
 ## Choix techniques
 

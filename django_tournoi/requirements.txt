@@ -6,3 +6,9 @@ whitenoise==6.12.0
 asgiref==3.13.0
 sqlparse==0.6.1
 tzdata==2026.6
+elasticsearch==8.11.0
+elasticsearch-dsl==8.11.0
+django-elasticsearch-dsl==8.0
+elastic-transport==8.19.1
+python-dateutil==4.0.0
+six==1.17.0

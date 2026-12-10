@@ -87,3 +87,13 @@ class ScoreForm(BootstrapFormMixin, forms.ModelForm):
             "buts_domicile": forms.NumberInput(attrs={"min": 0, "class": "form-control form-control-sm text-center"}),
             "buts_exterieur": forms.NumberInput(attrs={"min": 0, "class": "form-control form-control-sm text-center"}),
         }
+
+
+class RechercheForm(BootstrapFormMixin, forms.Form):
+    q = forms.CharField(
+        label="Recherche", required=False, max_length=100,
+        widget=forms.TextInput(attrs={"placeholder": "Nom d'équipe, de joueur, poste…", "autocomplete": "off"}),
+    )
+    poste = forms.ChoiceField(
+        label="Poste", required=False, choices=[("", "Tous les postes"), *Joueur.Poste.choices]
+    )

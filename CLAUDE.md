@@ -26,11 +26,14 @@ covered explicitly and traceably (model, form, API, test). Do not drop or rename
 - Business rules live in the model layer (`clean()` + DB constraints); serializers and forms call them,
   never duplicate them.
 - Tests first for each business rule; one commit per brief step, clear messages.
-- Settings via environment variables: SQLite by default, PostgreSQL when `POSTGRES_DB` is set.
+- Settings via environment variables: SQLite by default, PostgreSQL when `POSTGRES_DB` is set,
+  Elasticsearch when `ELASTICSEARCH_URL` is set (search falls back to SQL otherwise; tests use `test_` indices).
 
 ## Commands (run from `django_tournoi/`, Windows venv at repo root)
 ```bash
 ../.venv/Scripts/python manage.py runserver
 ../.venv/Scripts/python manage.py makemigrations && ../.venv/Scripts/python manage.py migrate
 ../.venv/Scripts/python manage.py test
+# Full stack (PostgreSQL + Elasticsearch), from repo root:
+docker compose up -d --build && docker compose exec web python manage.py test
 ```

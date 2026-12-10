@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/4.2/ref/settings/
 """
 
 import os
+import sys
 from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -42,6 +43,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     # Third party
     'rest_framework',
+    'django_elasticsearch_dsl',
     # Local
     'tournoi',
 ]
@@ -152,4 +154,25 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 REST_FRAMEWORK = {
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
     "PAGE_SIZE": 20,
+}
+
+# Elasticsearch (bonus). Enabled when ELASTICSEARCH_URL is set (Docker);
+# otherwise search falls back to database queries.
+TESTING = len(sys.argv) > 1 and sys.argv[1] == "test"
+ELASTICSEARCH_URL = os.environ.get("ELASTICSEARCH_URL", "")
+ELASTICSEARCH_ENABLED = bool(ELASTICSEARCH_URL)
+ELASTICSEARCH_INDEX_PREFIX = "test_" if TESTING else os.environ.get("ELASTICSEARCH_INDEX_PREFIX", "")
+ELASTICSEARCH_DSL = {
+    "default": {"hosts": ELASTICSEARCH_URL or "http://localhost:9200", "request_timeout": 5}
+}
+ELASTICSEARCH_DSL_AUTOSYNC = ELASTICSEARCH_ENABLED
+ELASTICSEARCH_DSL_AUTO_REFRESH = True
+ELASTICSEARCH_DSL_SIGNAL_PROCESSOR = "tournoi.search.SafeRealTimeSignalProcessor"
+ELASTICSEARCH_DSL_INDEX_SETTINGS = {"number_of_shards": 1, "number_of_replicas": 0}
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {"console": {"class": "logging.StreamHandler"}},
+    "loggers": {"tournoi": {"handlers": ["console"], "level": "WARNING"}},
 }

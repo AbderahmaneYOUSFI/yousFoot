@@ -86,3 +86,11 @@ class MatchSerializer(serializers.ModelSerializer):
         except DjangoValidationError as exc:
             raise django_to_drf_errors(exc)
         return attrs
+
+
+class RechercheParamsSerializer(serializers.Serializer):
+    """Validate /api/recherche/ query parameters."""
+
+    q = serializers.CharField(required=False, allow_blank=True, max_length=100, default="")
+    poste = serializers.ChoiceField(choices=Joueur.Poste.choices, required=False)
+    type = serializers.ChoiceField(choices=["equipes", "joueurs"], required=False)

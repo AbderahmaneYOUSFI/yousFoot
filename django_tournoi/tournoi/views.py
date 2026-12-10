@@ -5,11 +5,18 @@ from django.views.decorators.http import require_POST
 from rest_framework import mixins, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
+from rest_framework.views import APIView
 
-from . import services
-from .forms import ChangerEquipeForm, EquipeForm, JoueurForm, MatchForm, ScoreForm
+from . import search, services
+from .forms import ChangerEquipeForm, EquipeForm, JoueurForm, MatchForm, RechercheForm, ScoreForm
 from .models import Equipe, Joueur, Match
-from .serializers import ClassementSerializer, EquipeSerializer, JoueurSerializer, MatchSerializer
+from .serializers import (
+    ClassementSerializer,
+    EquipeSerializer,
+    JoueurSerializer,
+    MatchSerializer,
+    RechercheParamsSerializer,
+)
 
 
 # --- API (DRF) ---------------------------------------------------------------
@@ -81,6 +88,27 @@ class ClassementViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
         context = super().get_serializer_context()
         context["rangs"] = {e.pk: rang for rang, e in enumerate(self.get_queryset(), start=1)}
         return context
+
+
+class RechercheView(APIView):
+    """GET /api/recherche/?q=&poste=&type= — search teams and players.
+
+    Uses Elasticsearch (fuzzy, accent-insensitive, search-as-you-type) and falls
+    back to database queries if it is unavailable; `moteur` tells which one ran.
+    """
+
+    def get(self, request):
+        params = RechercheParamsSerializer(data=request.query_params)
+        params.is_valid(raise_exception=True)
+        data = params.validated_data
+        types = (data["type"],) if data.get("type") else search.TYPES
+        resultats = search.rechercher(data["q"], poste=data.get("poste"), types=types)
+        return Response({
+            "moteur": resultats["moteur"],
+            "q": data["q"],
+            "equipes": EquipeSerializer(resultats["equipes"], many=True).data,
+            "joueurs": JoueurSerializer(resultats["joueurs"], many=True).data,
+        })
 
 
 # --- Front-end (Django forms + Bootstrap) ------------------------------------
@@ -192,3 +220,12 @@ def matchs_generer(request):
 def classement(request):
     """Final ranking: points, then goal difference, then goals scored."""
     return render(request, "tournoi/classement.html", {"equipes": services.classement()})
+
+
+def recherche(request):
+    """Search page (server-rendered; live results via /api/recherche/ in JS)."""
+    form = RechercheForm(request.GET or None)
+    resultats = None
+    if form.is_valid() and (form.cleaned_data["q"] or form.cleaned_data["poste"]):
+        resultats = search.rechercher(form.cleaned_data["q"], poste=form.cleaned_data["poste"] or None)
+    return render(request, "tournoi/recherche.html", {"form": form, "resultats": resultats})

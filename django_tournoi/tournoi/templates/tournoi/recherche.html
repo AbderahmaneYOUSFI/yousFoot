@@ -1,0 +1,103 @@
+{% extends "tournoi/base.html" %}
+{% block title %}Recherche{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm mb-4">
+  <div class="card-body">
+    <form method="get" id="search-form" class="row g-2 align-items-end" novalidate>
+      <div class="col-md-7">
+        <label for="{{ form.q.id_for_label }}" class="form-label">{{ form.q.label }}</label>
+        {{ form.q }}
+      </div>
+      <div class="col-md-3">
+        <label for="{{ form.poste.id_for_label }}" class="form-label">{{ form.poste.label }}</label>
+        {{ form.poste }}
+      </div>
+      <div class="col-md-2 d-grid">
+        <button type="submit" class="btn btn-success">Rechercher</button>
+      </div>
+    </form>
+    <div class="form-text mt-2">
+      Recherche tolérante aux fautes et aux accents (ex. « mbape »), et dès les premières lettres (ex. « nic »).
+      <span id="search-engine">{% if resultats %}Moteur : <strong>{{ resultats.moteur }}</strong>.{% endif %}</span>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4" id="search-results">
+  <div class="col-lg-5">
+    <div class="card shadow-sm">
+      <div class="card-header bg-white fw-semibold">Équipes <span class="badge text-bg-secondary" id="count-equipes">{{ resultats.equipes|length|default:0 }}</span></div>
+      <ul class="list-group list-group-flush" id="list-equipes">
+        {% for equipe in resultats.equipes %}
+          <li class="list-group-item"><span class="fw-semibold">{{ equipe.nom }}</span> <small class="text-muted">· {{ equipe.ville }}</small></li>
+        {% empty %}
+          <li class="list-group-item text-muted">Aucune équipe.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  <div class="col-lg-7">
+    <div class="card shadow-sm">
+      <div class="card-header bg-white fw-semibold">Joueurs <span class="badge text-bg-secondary" id="count-joueurs">{{ resultats.joueurs|length|default:0 }}</span></div>
+      <ul class="list-group list-group-flush" id="list-joueurs">
+        {% for joueur in resultats.joueurs %}
+          <li class="list-group-item d-flex justify-content-between">
+            <span><span class="fw-semibold">{{ joueur.nom }}</span> <span class="badge rounded-pill text-bg-light border">{{ joueur.get_poste_display }}</span></span>
+            <small class="text-muted">{{ joueur.equipe.nom|default:"Sans équipe" }}</small>
+          </li>
+        {% empty %}
+          <li class="list-group-item text-muted">Aucun joueur.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Live search: query the DRF search API as the user types (debounced).
+  (() => {
+    const form = document.getElementById("search-form");
+    const q = form.querySelector("[name=q]");
+    const poste = form.querySelector("[name=poste]");
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+    const fill = (id, items, render, empty) => {
+      document.getElementById(id).innerHTML = items.length
+        ? items.map(render).join("")
+        : `<li class="list-group-item text-muted">${empty}</li>`;
+    };
+    let timer, controller;
+
+    async function run() {
+      const params = new URLSearchParams({ q: q.value.trim() });
+      if (poste.value) params.set("poste", poste.value);
+      history.replaceState(null, "", `?${params}`);
+      if (!q.value.trim() && !poste.value) return;
+      controller?.abort();
+      controller = new AbortController();
+      try {
+        const response = await fetch(`/api/recherche/?${params}`, { signal: controller.signal, headers: { Accept: "application/json" } });
+        if (!response.ok) return;
+        const data = await response.json();
+        document.getElementById("search-engine").innerHTML = `Moteur : <strong>${esc(data.moteur)}</strong>.`;
+        document.getElementById("count-equipes").textContent = data.equipes.length;
+        document.getElementById("count-joueurs").textContent = data.joueurs.length;
+        fill("list-equipes", data.equipes,
+          (e) => `<li class="list-group-item"><span class="fw-semibold">${esc(e.nom)}</span> <small class="text-muted">· ${esc(e.ville)}</small></li>`,
+          "Aucune équipe.");
+        fill("list-joueurs", data.joueurs,
+          (j) => `<li class="list-group-item d-flex justify-content-between"><span><span class="fw-semibold">${esc(j.nom)}</span> <span class="badge rounded-pill text-bg-light border">${esc(j.poste_display)}</span></span><small class="text-muted">${esc(j.equipe_nom || "Sans équipe")}</small></li>`,
+          "Aucun joueur.");
+      } catch (err) {
+        if (err.name !== "AbortError") console.error(err);
+      }
+    }
+
+    q.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(run, 250); });
+    poste.addEventListener("change", run);
+    form.addEventListener("submit", (event) => { event.preventDefault(); run(); });
+  })();
+</script>
+{% endblock %}

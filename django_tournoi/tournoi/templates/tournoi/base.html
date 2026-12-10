@@ -23,6 +23,11 @@
           {% endwith %}
           <li class="nav-item"><a class="nav-link" href="/api/">API</a></li>
         </ul>
+        <form class="d-flex ms-auto mt-2 mt-lg-0" role="search" action="{% url 'recherche' %}" method="get">
+          <input class="form-control form-control-sm me-2" type="search" name="q" placeholder="Rechercher…"
+                 aria-label="Rechercher" value="{{ request.GET.q|default:'' }}">
+          <button class="btn btn-sm btn-light" type="submit">Rechercher</button>
+        </form>
       </div>
     </div>
   </nav>
