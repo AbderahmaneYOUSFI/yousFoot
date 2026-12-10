@@ -2,7 +2,8 @@ from django.contrib import messages
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
-from rest_framework import mixins, status, viewsets
+from drf_spectacular.utils import extend_schema, extend_schema_view, inline_serializer
+from rest_framework import filters, mixins, serializers, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -13,20 +14,34 @@ from .models import Equipe, Joueur, Match
 from .serializers import (
     ClassementSerializer,
     EquipeSerializer,
+    JoueurFiltresSerializer,
     JoueurSerializer,
+    MatchFiltresSerializer,
     MatchSerializer,
     RechercheParamsSerializer,
+    RechercheResultatSerializer,
 )
 
 
 # --- API (DRF) ---------------------------------------------------------------
+
+def _filtres(view, serializer_class):
+    """Validate list filter query params (400 on invalid values)."""
+    params = serializer_class(data=view.request.query_params)
+    params.is_valid(raise_exception=True)
+    return params.validated_data
+
 
 class EquipeViewSet(viewsets.ModelViewSet):
     """List, create, retrieve, update and delete teams."""
 
     queryset = Equipe.objects.avec_effectif()
     serializer_class = EquipeSerializer
+    filter_backends = [filters.SearchFilter, filters.OrderingFilter]
+    search_fields = ["nom", "ville"]
+    ordering_fields = ["nom", "ville", "points"]
 
+    @extend_schema(responses=JoueurSerializer(many=True))
     @action(detail=True, methods=["get"])
     def joueurs(self, request, pk=None):
         """Custom route: GET /api/equipes/{id}/joueurs/ — the team's players."""
@@ -41,18 +56,49 @@ class EquipeViewSet(viewsets.ModelViewSet):
         services.mettre_a_jour_stats(*opponents)
 
 
+@extend_schema_view(list=extend_schema(parameters=[JoueurFiltresSerializer]))
 class JoueurViewSet(viewsets.ModelViewSet):
-    """List, create, retrieve, update and delete players."""
+    """List, create, retrieve, update and delete players.
 
-    queryset = Joueur.objects.select_related("equipe")
+    List filters: ?equipe=<id>, ?poste=<poste>, ?sans_equipe=true, ?search=, ?ordering=.
+    """
+
     serializer_class = JoueurSerializer
+    filter_backends = [filters.SearchFilter, filters.OrderingFilter]
+    search_fields = ["nom", "equipe__nom"]
+    ordering_fields = ["nom", "poste"]
+
+    def get_queryset(self):
+        queryset = Joueur.objects.select_related("equipe")
+        if self.action == "list":
+            f = _filtres(self, JoueurFiltresSerializer)
+            if "equipe" in f:
+                queryset = queryset.filter(equipe_id=f["equipe"])
+            if f.get("poste"):
+                queryset = queryset.filter(poste=f["poste"])
+            if f.get("sans_equipe") is not None:
+                queryset = queryset.filter(equipe__isnull=f["sans_equipe"])
+        return queryset
 
 
+@extend_schema_view(list=extend_schema(parameters=[MatchFiltresSerializer]))
 class MatchViewSet(viewsets.ModelViewSet):
-    """Matches. Every write recomputes the stored stats of the teams involved."""
+    """Matches. Every write recomputes the stored stats of the teams involved.
 
-    queryset = Match.objects.select_related("equipe_domicile", "equipe_exterieur")
+    List filters: ?equipe=<id>, ?joue=true|false.
+    """
+
     serializer_class = MatchSerializer
+
+    def get_queryset(self):
+        queryset = Match.objects.select_related("equipe_domicile", "equipe_exterieur")
+        if self.action == "list":
+            f = _filtres(self, MatchFiltresSerializer)
+            if "equipe" in f:
+                queryset = queryset.filter(Q(equipe_domicile_id=f["equipe"]) | Q(equipe_exterieur_id=f["equipe"]))
+            if f.get("joue") is not None:
+                queryset = queryset.filter(buts_domicile__isnull=not f["joue"])
+        return queryset
 
     def perform_create(self, serializer):
         match = serializer.save()
@@ -68,6 +114,10 @@ class MatchViewSet(viewsets.ModelViewSet):
         instance.delete()
         services.mettre_a_jour_stats(*equipes)
 
+    @extend_schema(
+        request=None,
+        responses={201: inline_serializer("CalendrierGenere", {"matchs_crees": serializers.IntegerField()})},
+    )
     @action(detail=False, methods=["post"], url_path="generer-calendrier")
     def generer_calendrier(self, request):
         """Custom route: POST /api/matchs/generer-calendrier/ — round-robin fixtures."""
@@ -90,6 +140,7 @@ class ClassementViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
         return context
 
 
+@extend_schema(parameters=[RechercheParamsSerializer], responses=RechercheResultatSerializer)
 class RechercheView(APIView):
     """GET /api/recherche/?q=&poste=&type= — search teams and players.
 
@@ -103,12 +154,7 @@ class RechercheView(APIView):
         data = params.validated_data
         types = (data["type"],) if data.get("type") else search.TYPES
         resultats = search.rechercher(data["q"], poste=data.get("poste"), types=types)
-        return Response({
-            "moteur": resultats["moteur"],
-            "q": data["q"],
-            "equipes": EquipeSerializer(resultats["equipes"], many=True).data,
-            "joueurs": JoueurSerializer(resultats["joueurs"], many=True).data,
-        })
+        return Response(RechercheResultatSerializer({**resultats, "q": data["q"]}).data)
 
 
 # --- Front-end (Django forms + Bootstrap) ------------------------------------

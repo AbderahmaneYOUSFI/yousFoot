@@ -12,3 +12,12 @@ django-elasticsearch-dsl==8.0
 elastic-transport==8.19.1
 python-dateutil==4.0.0
 six==1.17.0
+drf-spectacular==0.30.0
+inflection==0.6.1
+jsonschema==4.26.0
+jsonschema-specifications==2025.9.1
+referencing==0.37.0
+rpds-py==2026.9.1
+attrs==26.1.0
+PyYAML==6.0.4
+uritemplate==4.2.0

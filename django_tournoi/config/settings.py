@@ -44,6 +44,7 @@ INSTALLED_APPS = [
     # Third party
     'rest_framework',
     'django_elasticsearch_dsl',
+    'drf_spectacular',
     # Local
     'tournoi',
 ]
@@ -154,6 +155,20 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 REST_FRAMEWORK = {
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
     "PAGE_SIZE": 20,
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+}
+
+# OpenAPI documentation (drf-spectacular): /api/docs/ (Swagger) and /api/redoc/
+SPECTACULAR_SETTINGS = {
+    "TITLE": "yousFoot — API du tournoi",
+    "DESCRIPTION": (
+        "API REST de gestion d'un tournoi de football : équipes, joueurs (11 maximum par équipe), "
+        "matchs (une rencontre par paire), classement (victoire 3 pts, nul 1, défaite 0) et "
+        "recherche Elasticsearch avec repli en base de données."
+    ),
+    "VERSION": "1.0.0",
+    "SERVE_INCLUDE_SCHEMA": False,
+    "COMPONENT_SPLIT_REQUEST": True,
 }
 
 # Elasticsearch (bonus). Enabled when ELASTICSEARCH_URL is set (Docker);

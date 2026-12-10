@@ -2,6 +2,7 @@ import copy
 
 from django.core.exceptions import NON_FIELD_ERRORS
 from django.core.exceptions import ValidationError as DjangoValidationError
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 from rest_framework.settings import api_settings
 
@@ -40,6 +41,7 @@ class ClassementSerializer(serializers.ModelSerializer):
         model = Equipe
         fields = ["rang", "id", "nom", "ville", *STATS_FIELDS]
 
+    @extend_schema_field(serializers.IntegerField())
     def get_rang(self, equipe):
         return self.context["rangs"][equipe.pk]
 
@@ -94,3 +96,29 @@ class RechercheParamsSerializer(serializers.Serializer):
     q = serializers.CharField(required=False, allow_blank=True, max_length=100, default="")
     poste = serializers.ChoiceField(choices=Joueur.Poste.choices, required=False)
     type = serializers.ChoiceField(choices=["equipes", "joueurs"], required=False)
+
+
+class RechercheResultatSerializer(serializers.Serializer):
+    """Shape of the /api/recherche/ response (used for the OpenAPI schema)."""
+
+    moteur = serializers.ChoiceField(choices=["elasticsearch", "base de données"])
+    q = serializers.CharField()
+    equipes = EquipeSerializer(many=True)
+    joueurs = JoueurSerializer(many=True)
+
+
+# --- Query parameter validation for list filters -------------------------------
+
+class JoueurFiltresSerializer(serializers.Serializer):
+    equipe = serializers.IntegerField(required=False, help_text="Id de l'équipe")
+    poste = serializers.ChoiceField(choices=Joueur.Poste.choices, required=False)
+    sans_equipe = serializers.BooleanField(
+        required=False, allow_null=True, default=None, help_text="true : uniquement les joueurs sans équipe"
+    )
+
+
+class MatchFiltresSerializer(serializers.Serializer):
+    equipe = serializers.IntegerField(required=False, help_text="Matchs de cette équipe (domicile ou extérieur)")
+    joue = serializers.BooleanField(
+        required=False, allow_null=True, default=None, help_text="true : matchs joués, false : à jouer"
+    )
