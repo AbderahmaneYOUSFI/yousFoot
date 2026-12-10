@@ -225,7 +225,10 @@ def classement(request):
 def recherche(request):
     """Search page (server-rendered; live results via /api/recherche/ in JS)."""
     form = RechercheForm(request.GET or None)
-    resultats = None
-    if form.is_valid() and (form.cleaned_data["q"] or form.cleaned_data["poste"]):
-        resultats = search.rechercher(form.cleaned_data["q"], poste=form.cleaned_data["poste"] or None)
-    return render(request, "tournoi/recherche.html", {"form": form, "resultats": resultats})
+    resultats, type_ = None, ""
+    if form.is_valid():
+        type_ = form.cleaned_data["type"]
+        if form.cleaned_data["q"] or form.cleaned_data["poste"]:
+            types = (type_,) if type_ else search.TYPES
+            resultats = search.rechercher(form.cleaned_data["q"], poste=form.cleaned_data["poste"] or None, types=types)
+    return render(request, "tournoi/recherche.html", {"form": form, "resultats": resultats, "type": type_})

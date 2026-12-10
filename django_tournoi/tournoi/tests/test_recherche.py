@@ -183,3 +183,39 @@ class RechercheElasticsearchTests(APITestCase):
         self.assertEqual(noms(data["joueurs"]), ["Dante"])
         self.assertIsNone(data["joueurs"][0]["equipe_nom"])
         self.assertEqual(self.get(q="nice")["equipes"], [])
+
+
+@override_settings(ELASTICSEARCH_ENABLED=False, ELASTICSEARCH_DSL_AUTOSYNC=False)
+class RechercheTypeSelectorPageTests(TestCase):
+    def setUp(self):
+        donnees()
+
+    def test_page_has_type_selector(self):
+        response = self.client.get(reverse("recherche"))
+        self.assertContains(response, '<select name="type"')
+        for label in ("Tout", "Équipes", "Joueurs"):
+            self.assertContains(response, label)
+
+    def test_type_equipes_only_shows_teams(self):
+        response = self.client.get(reverse("recherche"), {"q": "nice", "type": "equipes"})
+        resultats = response.context["resultats"]
+        self.assertEqual(noms(resultats["equipes"]), ["OGC Nice"])
+        self.assertEqual(resultats["joueurs"], [])
+        self.assertContains(response, 'id="card-joueurs" class="col-lg-7 d-none"')
+
+    def test_type_joueurs_only_shows_players(self):
+        response = self.client.get(reverse("recherche"), {"q": "nice", "type": "joueurs"})
+        resultats = response.context["resultats"]
+        self.assertEqual(resultats["equipes"], [])
+        self.assertEqual(sorted(noms(resultats["joueurs"])), ["Dante", "Marcin Bułka"])
+        self.assertContains(response, 'id="card-equipes" class="col-lg-5 d-none"')
+
+    def test_type_tout_shows_both(self):
+        response = self.client.get(reverse("recherche"), {"q": "nice"})
+        self.assertContains(response, 'id="card-equipes" class="col-lg-5"')
+        self.assertContains(response, 'id="card-joueurs" class="col-lg-7"')
+
+    def test_invalid_type_is_rejected_by_form(self):
+        response = self.client.get(reverse("recherche"), {"q": "nice", "type": "matchs"})
+        self.assertIsNone(response.context["resultats"])
+        self.assertTrue(response.context["form"].errors)

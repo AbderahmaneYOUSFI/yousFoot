@@ -94,6 +94,10 @@ class RechercheForm(BootstrapFormMixin, forms.Form):
         label="Recherche", required=False, max_length=100,
         widget=forms.TextInput(attrs={"placeholder": "Nom d'équipe, de joueur, poste…", "autocomplete": "off"}),
     )
+    type = forms.ChoiceField(
+        label="Rechercher", required=False,
+        choices=[("", "Tout"), ("equipes", "Équipes"), ("joueurs", "Joueurs")],
+    )
     poste = forms.ChoiceField(
         label="Poste", required=False, choices=[("", "Tous les postes"), *Joueur.Poste.choices]
     )
