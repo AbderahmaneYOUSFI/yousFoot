@@ -17,3 +17,7 @@ staticfiles/
 # Scanlitt brief documents (not to be published)
 *.odt
 Tips*.txt
+
+# Coverage
+.coverage
+htmlcov/

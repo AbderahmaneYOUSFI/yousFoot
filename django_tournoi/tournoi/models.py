@@ -4,8 +4,11 @@ from django.db import models, transaction
 
 class EquipeQuerySet(models.QuerySet):
     def avec_effectif(self):
-        """Annotate each team with its number of players (single SQL query)."""
-        return self.annotate(nb_joueurs=models.Count("joueurs"))
+        """Annotate each team with its number of players (single SQL query).
+
+        Explicit order_by: Meta.ordering is not applied to GROUP BY queries.
+        """
+        return self.annotate(nb_joueurs=models.Count("joueurs")).order_by("nom")
 
 
 class Equipe(models.Model):
