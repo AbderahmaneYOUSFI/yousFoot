@@ -1,0 +1,43 @@
+{% extends "tournoi/base.html" %}
+{% block title %}Classement{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm">
+  <div class="card-header bg-white d-flex justify-content-between align-items-center">
+    <span class="fw-semibold">Classement</span>
+    <small class="text-muted">Victoire 3 pts · Nul 1 pt · Défaite 0 pt — départage : buts marqués</small>
+  </div>
+  {% if equipes %}
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0 text-center">
+        <thead class="table-light">
+          <tr>
+            <th>#</th><th class="text-start">Équipe</th>
+            <th title="Matchs joués">J</th><th title="Victoires">G</th><th title="Nuls">N</th><th title="Défaites">P</th>
+            <th title="Buts marqués">BM</th><th title="Buts encaissés">BE</th><th title="Différence de buts">Diff</th>
+            <th>Pts</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for equipe in equipes %}
+            <tr{% if forloop.first and equipe.matchs_joues %} class="table-success"{% endif %}>
+              <td class="text-muted">{{ forloop.counter }}</td>
+              <td class="text-start fw-semibold">{{ equipe.nom }}</td>
+              <td>{{ equipe.matchs_joues }}</td>
+              <td>{{ equipe.victoires }}</td>
+              <td>{{ equipe.nuls }}</td>
+              <td>{{ equipe.defaites }}</td>
+              <td>{{ equipe.buts_marques }}</td>
+              <td>{{ equipe.buts_encaisses }}</td>
+              <td>{% if equipe.difference_buts > 0 %}+{% endif %}{{ equipe.difference_buts }}</td>
+              <td class="fw-bold">{{ equipe.points }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="card-body text-muted">Aucune équipe inscrite.</div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,13 +1,15 @@
 from django.contrib import messages
+from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
-from rest_framework import viewsets
+from rest_framework import mixins, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
-from .forms import ChangerEquipeForm, EquipeForm, JoueurForm
-from .models import Equipe, Joueur
-from .serializers import EquipeSerializer, JoueurSerializer
+from . import services
+from .forms import ChangerEquipeForm, EquipeForm, JoueurForm, MatchForm, ScoreForm
+from .models import Equipe, Joueur, Match
+from .serializers import ClassementSerializer, EquipeSerializer, JoueurSerializer, MatchSerializer
 
 
 # --- API (DRF) ---------------------------------------------------------------
@@ -25,12 +27,60 @@ class EquipeViewSet(viewsets.ModelViewSet):
         serializer = JoueurSerializer(equipe.joueurs.all(), many=True)
         return Response(serializer.data)
 
+    def perform_destroy(self, instance):
+        # Deleting a team cascades to its matches: refresh the opponents' stats.
+        opponents = services.adversaires(instance)
+        instance.delete()
+        services.mettre_a_jour_stats(*opponents)
+
 
 class JoueurViewSet(viewsets.ModelViewSet):
     """List, create, retrieve, update and delete players."""
 
     queryset = Joueur.objects.select_related("equipe")
     serializer_class = JoueurSerializer
+
+
+class MatchViewSet(viewsets.ModelViewSet):
+    """Matches. Every write recomputes the stored stats of the teams involved."""
+
+    queryset = Match.objects.select_related("equipe_domicile", "equipe_exterieur")
+    serializer_class = MatchSerializer
+
+    def perform_create(self, serializer):
+        match = serializer.save()
+        services.mettre_a_jour_stats(match.equipe_domicile, match.equipe_exterieur)
+
+    def perform_update(self, serializer):
+        avant = (serializer.instance.equipe_domicile_id, serializer.instance.equipe_exterieur_id)
+        match = serializer.save()
+        services.mettre_a_jour_stats(*avant, match.equipe_domicile, match.equipe_exterieur)
+
+    def perform_destroy(self, instance):
+        equipes = (instance.equipe_domicile_id, instance.equipe_exterieur_id)
+        instance.delete()
+        services.mettre_a_jour_stats(*equipes)
+
+    @action(detail=False, methods=["post"], url_path="generer-calendrier")
+    def generer_calendrier(self, request):
+        """Custom route: POST /api/matchs/generer-calendrier/ — round-robin fixtures."""
+        crees = services.generer_calendrier()
+        return Response({"matchs_crees": crees}, status=status.HTTP_201_CREATED)
+
+
+class ClassementViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
+    """GET /api/classement/ — ranking by points, then goals scored."""
+
+    serializer_class = ClassementSerializer
+    pagination_class = None
+
+    def get_queryset(self):
+        return services.classement()
+
+    def get_serializer_context(self):
+        context = super().get_serializer_context()
+        context["rangs"] = {e.pk: rang for rang, e in enumerate(self.get_queryset(), start=1)}
+        return context
 
 
 # --- Front-end (Django forms + Bootstrap) ------------------------------------
@@ -47,6 +97,12 @@ def _list_create_page(request, form_class, queryset, template, url_name, success
         form = form_class()
     context = {"form": form, "objects": queryset, **(extra or {})}
     return render(request, template, context)
+
+
+def _flash_form_errors(request, form):
+    for errors in form.errors.values():
+        for error in errors:
+            messages.error(request, error)
 
 
 def equipes(request):
@@ -79,7 +135,60 @@ def joueur_changer_equipe(request, pk):
         cible = joueur.equipe.nom if joueur.equipe else "aucune équipe"
         messages.success(request, f"{joueur.nom} → {cible}.")
     else:
-        for errors in form.errors.values():
-            for error in errors:
-                messages.error(request, error)
+        _flash_form_errors(request, form)
     return redirect("joueurs")
+
+
+def matchs(request):
+    """List matches, create one, and enter scores of unplayed fixtures."""
+    if request.method == "POST":
+        form = MatchForm(request.POST)
+        if form.is_valid():
+            match = form.save()
+            services.mettre_a_jour_stats(match.equipe_domicile, match.equipe_exterieur)
+            messages.success(request, f"Match enregistré : {match}.")
+            return redirect("matchs")
+    else:
+        form = MatchForm()
+    matchs_qs = Match.objects.select_related("equipe_domicile", "equipe_exterieur")
+    lignes = [(m, ScoreForm(instance=m, auto_id=f"id_%s_{m.pk}")) for m in matchs_qs]
+    return render(request, "tournoi/matchs.html", {"form": form, "lignes": lignes})
+
+
+@require_POST
+def match_score(request, pk):
+    """Enter or correct the score of a match, then refresh both teams' stats."""
+    match = get_object_or_404(Match, pk=pk)
+    form = ScoreForm(request.POST, instance=match)
+    if form.is_valid():
+        match = form.save()
+        services.mettre_a_jour_stats(match.equipe_domicile, match.equipe_exterieur)
+        messages.success(request, f"Score enregistré : {match}.")
+    else:
+        _flash_form_errors(request, form)
+    return redirect("matchs")
+
+
+@require_POST
+def match_supprimer(request, pk):
+    match = get_object_or_404(Match, pk=pk)
+    equipes_ids = (match.equipe_domicile_id, match.equipe_exterieur_id)
+    match.delete()
+    services.mettre_a_jour_stats(*equipes_ids)
+    messages.success(request, "Match supprimé.")
+    return redirect("matchs")
+
+
+@require_POST
+def matchs_generer(request):
+    crees = services.generer_calendrier()
+    if crees:
+        messages.success(request, f"{crees} match(s) ajouté(s) au calendrier.")
+    else:
+        messages.info(request, "Le calendrier est déjà complet : chaque équipe affronte toutes les autres.")
+    return redirect("matchs")
+
+
+def classement(request):
+    """Final ranking: points, then goals scored."""
+    return render(request, "tournoi/classement.html", {"equipes": services.classement()})

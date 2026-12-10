@@ -24,6 +24,8 @@ python manage.py runserver
 |---|---|
 | http://127.0.0.1:8000/equipes/ | Liste et création des équipes (formulaire Django) |
 | http://127.0.0.1:8000/joueurs/ | Liste, création et affectation des joueurs |
+| http://127.0.0.1:8000/matchs/ | Matchs : création, saisie des scores, génération du calendrier |
+| http://127.0.0.1:8000/classement/ | Classement (points, puis buts marqués) |
 | http://127.0.0.1:8000/api/ | API REST navigable (DRF) |
 | http://127.0.0.1:8000/admin/ | Administration Django (`python manage.py createsuperuser`) |
 
@@ -36,12 +38,16 @@ python manage.py runserver
 | GET | `/api/equipes/{id}/joueurs/` | Action personnalisée : joueurs de l'équipe |
 | GET, POST | `/api/joueurs/` | Lister / créer des joueurs |
 | GET, PUT, PATCH, DELETE | `/api/joueurs/{id}/` | Détail d'un joueur (transfert via `equipe`) |
+| GET, POST | `/api/matchs/` | Lister / créer des matchs (stats recalculées) |
+| GET, PUT, PATCH, DELETE | `/api/matchs/{id}/` | Détail d'un match, saisie ou correction du score |
+| POST | `/api/matchs/generer-calendrier/` | Action personnalisée : crée les rencontres manquantes |
+| GET | `/api/classement/` | Classement avec rang et statistiques |
 
 ## Tests
 
 ```bash
 cd django_tournoi
-python manage.py test                       # 70 tests
+python manage.py test                            # 116 tests
 coverage run manage.py test && coverage report   # couverture : 99 %
 ```
 
@@ -61,12 +67,24 @@ coverage run manage.py test && coverage report   # couverture : 99 %
 | Serializers correctement configurés | `test_configuration.py` — `SerializerConfigurationTests` |
 | Joueur relié à l'équipe et testé dans l'API | `test_integration.py` — `JoueurEquipeApiTests` |
 | La limite de joueurs fonctionne (scénario complet) | `test_integration.py` — `LimiteScenarioTests` |
+| Match : deux équipes + buts | `test_match.py` — `MatchModelTests` |
+| Points 3 / 1 / 0, buts marqués / encaissés stockés | `test_match.py` — `PointsTests`, `StatsTests`, `MatchApiTests` |
+| Chaque équipe affronte les autres de façon unique | `test_match.py` — `MatchModelTests` (validation + contrainte BDD), `CalendrierTests` |
+| Classement trié par points puis buts marqués | `test_classement.py` |
+| Scores correctement affichés | `test_match.py` — `MatchFrontTests`, `test_classement.py` — `ClassementPageTests` |
+| Stats synchronisées depuis l'administration | `test_admin.py` |
 
 ## Choix techniques
 
 - **Règles métier dans le modèle.** La limite de 11 joueurs est définie une seule fois
   (`Equipe.valider_effectif`) et appliquée par le formulaire, le serializer et `Joueur.save()`,
   avec un verrou de ligne (`select_for_update`) contre les ajouts concurrents.
+- **Une seule rencontre par paire.** Contrainte d'unicité en base sur `(Least, Greatest)` des deux équipes :
+  A–B et B–A sont la même paire, quelle que soit la base (SQLite ou PostgreSQL). Un match sans score est « à jouer ».
+- **Statistiques stockées, recalculées entièrement.** Le calcul des points (`services.points_match`) et la mise à jour
+  des stats (`services.mettre_a_jour_stats`) sont appelés depuis les serializers/vues (API, front, admin) après
+  chaque création, modification ou suppression de match. Le recalcul complet (plutôt que des +/−) garantit des
+  valeurs justes même après correction d'un score ou changement d'équipe.
 - **Joueur sans équipe autorisé.** Supprimer une équipe libère ses joueurs (`on_delete=SET_NULL`).
 - **Performances.** L'effectif des équipes est calculé en une requête (`annotate(Count)`), pas de N+1.
 - **Configuration par variables d'environnement.** SQLite par défaut, PostgreSQL si `POSTGRES_DB` est défini.

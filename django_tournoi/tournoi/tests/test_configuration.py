@@ -52,7 +52,11 @@ class AdminTests(TestCase):
 class SerializerConfigurationTests(TestCase):
     def test_equipe_serializer_fields(self):
         self.assertEqual(
-            set(EquipeSerializer().fields), {"id", "nom", "ville", "nb_joueurs"}
+            set(EquipeSerializer().fields),
+            {
+                "id", "nom", "ville", "nb_joueurs", "matchs_joues", "victoires", "nuls", "defaites",
+                "buts_marques", "buts_encaisses", "difference_buts", "points",
+            },
         )
 
     def test_joueur_serializer_fields(self):

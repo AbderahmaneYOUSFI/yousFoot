@@ -1,15 +1,47 @@
+import copy
+
+from django.core.exceptions import NON_FIELD_ERRORS
 from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
+from rest_framework.settings import api_settings
 
-from .models import Equipe, Joueur
+from .models import Equipe, Joueur, Match
+
+
+def django_to_drf_errors(exc):
+    """Convert a Django ValidationError into a DRF ValidationError (400)."""
+    errors = exc.message_dict
+    if NON_FIELD_ERRORS in errors:
+        errors[api_settings.NON_FIELD_ERRORS_KEY] = errors.pop(NON_FIELD_ERRORS)
+    return serializers.ValidationError(errors)
+
+
+STATS_FIELDS = [
+    "matchs_joues", "victoires", "nuls", "defaites",
+    "buts_marques", "buts_encaisses", "difference_buts", "points",
+]
 
 
 class EquipeSerializer(serializers.ModelSerializer):
     nb_joueurs = serializers.IntegerField(source="effectif", read_only=True)
+    difference_buts = serializers.IntegerField(read_only=True)
 
     class Meta:
         model = Equipe
-        fields = ["id", "nom", "ville", "nb_joueurs"]
+        fields = ["id", "nom", "ville", "nb_joueurs", *STATS_FIELDS]
+        read_only_fields = STATS_FIELDS
+
+
+class ClassementSerializer(serializers.ModelSerializer):
+    rang = serializers.SerializerMethodField()
+    difference_buts = serializers.IntegerField(read_only=True)
+
+    class Meta:
+        model = Equipe
+        fields = ["rang", "id", "nom", "ville", *STATS_FIELDS]
+
+    def get_rang(self, equipe):
+        return self.context["rangs"][equipe.pk]
 
 
 class JoueurSerializer(serializers.ModelSerializer):
@@ -27,5 +59,30 @@ class JoueurSerializer(serializers.ModelSerializer):
             try:
                 equipe.valider_effectif(self.instance)
             except DjangoValidationError as exc:
-                raise serializers.ValidationError(exc.message_dict)
+                raise django_to_drf_errors(exc)
+        return attrs
+
+
+class MatchSerializer(serializers.ModelSerializer):
+    equipe_domicile_nom = serializers.CharField(source="equipe_domicile.nom", read_only=True)
+    equipe_exterieur_nom = serializers.CharField(source="equipe_exterieur.nom", read_only=True)
+    est_joue = serializers.BooleanField(read_only=True)
+
+    class Meta:
+        model = Match
+        fields = [
+            "id", "equipe_domicile", "equipe_domicile_nom", "equipe_exterieur", "equipe_exterieur_nom",
+            "buts_domicile", "buts_exterieur", "est_joue",
+        ]
+
+    def validate(self, attrs):
+        # Validate a candidate instance with the model rules and DB constraints
+        # (different teams, unique pair in any order, both scores or none).
+        candidat = copy.copy(self.instance) if self.instance else Match()
+        for field, value in attrs.items():
+            setattr(candidat, field, value)
+        try:
+            candidat.full_clean()
+        except DjangoValidationError as exc:
+            raise django_to_drf_errors(exc)
         return attrs

@@ -1,6 +1,6 @@
 from django import forms
 
-from .models import Equipe, Joueur
+from .models import Equipe, Joueur, Match
 
 
 class BootstrapFormMixin:
@@ -61,3 +61,29 @@ class ChangerEquipeForm(BootstrapFormMixin, forms.ModelForm):
     class Meta:
         model = Joueur
         fields = ["equipe"]
+
+
+class MatchForm(BootstrapFormMixin, forms.ModelForm):
+    """Create a match. Model constraints (different teams, unique pair,
+    both scores or none) are validated by ModelForm via Model.full_clean()."""
+
+    class Meta:
+        model = Match
+        fields = ["equipe_domicile", "equipe_exterieur", "buts_domicile", "buts_exterieur"]
+        widgets = {
+            "buts_domicile": forms.NumberInput(attrs={"min": 0, "placeholder": "—"}),
+            "buts_exterieur": forms.NumberInput(attrs={"min": 0, "placeholder": "—"}),
+        }
+        help_texts = {"buts_exterieur": "Laissez les scores vides si le match n'est pas encore joué."}
+
+
+class ScoreForm(BootstrapFormMixin, forms.ModelForm):
+    """Inline score entry for one match in the matches table."""
+
+    class Meta:
+        model = Match
+        fields = ["buts_domicile", "buts_exterieur"]
+        widgets = {
+            "buts_domicile": forms.NumberInput(attrs={"min": 0, "class": "form-control form-control-sm text-center"}),
+            "buts_exterieur": forms.NumberInput(attrs={"min": 0, "class": "form-control form-control-sm text-center"}),
+        }
