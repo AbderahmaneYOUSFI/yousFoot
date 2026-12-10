@@ -69,7 +69,7 @@ class MatchViewSet(viewsets.ModelViewSet):
 
 
 class ClassementViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
-    """GET /api/classement/ — ranking by points, then goals scored."""
+    """GET /api/classement/ — ranking by points, goal difference, goals scored."""
 
     serializer_class = ClassementSerializer
     pagination_class = None
@@ -190,5 +190,5 @@ def matchs_generer(request):
 
 
 def classement(request):
-    """Final ranking: points, then goals scored."""
+    """Final ranking: points, then goal difference, then goals scored."""
     return render(request, "tournoi/classement.html", {"equipes": services.classement()})

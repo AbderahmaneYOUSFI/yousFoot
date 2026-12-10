@@ -17,7 +17,8 @@ covered explicitly and traceably (model, form, API, test). Do not drop or rename
   in validation and at DB level.
 - Points: win 3, draw 1, loss 0. Stats (`points`, `buts_marques`, `buts_encaisses`) are **stored**
   on `Equipe` and recomputed whenever a match is created/updated/deleted.
-- Ranking: points desc, then goals scored desc.
+- Ranking: points desc, then goal difference desc, then goals scored desc, then name
+  (deliberate deviation from the brief, which only says points then goals scored; documented in README).
 
 ## Conventions
 - Domain models/fields in **French** (as in the brief); technical code, comments, commit messages in **English**;

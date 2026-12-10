@@ -1,4 +1,4 @@
-"""Step 5: ranking sorted by points then goals scored, displayed in API and page."""
+"""Step 5: ranking sorted by points, then goal difference, then goals scored."""
 from django.test import TestCase
 from django.urls import reverse
 from rest_framework.test import APITestCase
@@ -21,17 +21,37 @@ def tournoi_exemple():
     return a, b, c, d
 
 
+def jouer(*scores):
+    """Create teams by name and played matches, then refresh stats."""
+    noms = {n for dom, ext, _, _ in scores for n in (dom, ext)}
+    teams = {n: Equipe.objects.create(nom=n, ville=n) for n in sorted(noms)}
+    for dom, ext, bd, be in scores:
+        Match.objects.create(
+            equipe_domicile=teams[dom], equipe_exterieur=teams[ext], buts_domicile=bd, buts_exterieur=be
+        )
+    mettre_a_jour_stats(*teams.values())
+    return [e.nom for e in classement()]
+
+
 class ClassementServiceTests(TestCase):
-    def test_sorted_by_points_then_goals_scored(self):
-        a, b, c, d = tournoi_exemple()
+    def test_sorted_by_points(self):
+        tournoi_exemple()
         self.assertEqual([e.nom for e in classement()], ["A", "B", "C", "D"])
 
-    def test_tie_on_points_broken_by_goals_scored(self):
-        a, b, *_ = tournoi_exemple()
-        a.refresh_from_db(); b.refresh_from_db()
-        self.assertEqual(a.points, b.points)
-        self.assertGreater(a.buts_marques, b.buts_marques)
-        self.assertLess(list(classement()).index(a), list(classement()).index(b))
+    def test_tie_on_points_broken_by_goal_difference(self):
+        # X: 3 pts, diff +1, 1 scored | Y: 3 pts, diff 0, 4 scored -> X ahead
+        # (with "goals scored" as first tie-breaker, Y would be ahead).
+        rang = jouer(("X", "W", 1, 0), ("Y", "W", 4, 3), ("Z", "Y", 1, 0))
+        self.assertLess(rang.index("X"), rang.index("Y"))
+
+    def test_tie_on_points_and_difference_broken_by_goals_scored(self):
+        # X: 3 pts, diff +1, 1 scored | Y: 3 pts, diff +1, 4 scored -> Y ahead
+        rang = jouer(("X", "Z", 1, 0), ("Y", "W", 4, 3))
+        self.assertLess(rang.index("Y"), rang.index("X"))
+
+    def test_full_tie_ordered_by_name(self):
+        rang = jouer(("B", "D", 1, 0), ("A", "C", 1, 0))
+        self.assertEqual(rang[:2], ["A", "B"])
 
 
 class ClassementApiTests(APITestCase):

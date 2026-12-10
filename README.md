@@ -25,7 +25,7 @@ python manage.py runserver
 | http://127.0.0.1:8000/equipes/ | Liste et création des équipes (formulaire Django) |
 | http://127.0.0.1:8000/joueurs/ | Liste, création et affectation des joueurs |
 | http://127.0.0.1:8000/matchs/ | Matchs : création, saisie des scores, génération du calendrier |
-| http://127.0.0.1:8000/classement/ | Classement (points, puis buts marqués) |
+| http://127.0.0.1:8000/classement/ | Classement (points, différence de buts, buts marqués) |
 | http://127.0.0.1:8000/api/ | API REST navigable (DRF) |
 | http://127.0.0.1:8000/admin/ | Administration Django (`python manage.py createsuperuser`) |
 
@@ -70,7 +70,7 @@ coverage run manage.py test && coverage report   # couverture : 99 %
 | Match : deux équipes + buts | `test_match.py` — `MatchModelTests` |
 | Points 3 / 1 / 0, buts marqués / encaissés stockés | `test_match.py` — `PointsTests`, `StatsTests`, `MatchApiTests` |
 | Chaque équipe affronte les autres de façon unique | `test_match.py` — `MatchModelTests` (validation + contrainte BDD), `CalendrierTests` |
-| Classement trié par points puis buts marqués | `test_classement.py` |
+| Classement trié par points, puis départage | `test_classement.py` — `ClassementServiceTests` |
 | Scores correctement affichés | `test_match.py` — `MatchFrontTests`, `test_classement.py` — `ClassementPageTests` |
 | Stats synchronisées depuis l'administration | `test_admin.py` |
 
@@ -85,6 +85,10 @@ coverage run manage.py test && coverage report   # couverture : 99 %
   des stats (`services.mettre_a_jour_stats`) sont appelés depuis les serializers/vues (API, front, admin) après
   chaque création, modification ou suppression de match. Le recalcul complet (plutôt que des +/−) garantit des
   valeurs justes même après correction d'un score ou changement d'équipe.
+- **Départage du classement (choix assumé).** Le sujet demande « points, puis buts marqués ». Nous avons
+  ajouté la **différence de buts** comme premier critère de départage, comme dans la plupart des
+  championnats : points → différence de buts → buts marqués → nom (ordre stable). Revenir strictement
+  au sujet se fait en retirant `-diff_buts` dans `services.classement()`.
 - **Joueur sans équipe autorisé.** Supprimer une équipe libère ses joueurs (`on_delete=SET_NULL`).
 - **Performances.** L'effectif des équipes est calculé en une requête (`annotate(Count)`), pas de N+1.
 - **Configuration par variables d'environnement.** SQLite par défaut, PostgreSQL si `POSTGRES_DB` est défini.

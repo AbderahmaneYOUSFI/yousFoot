@@ -5,7 +5,7 @@ Called from the DRF serializers/viewsets and the front-end views.
 from itertools import combinations
 
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import ExpressionWrapper, F, IntegerField, Q
 
 from .models import Equipe, Match
 
@@ -82,5 +82,11 @@ def generer_calendrier():
 
 
 def classement():
-    """Teams ranked by points, then goals scored (then name, for a stable order)."""
-    return Equipe.objects.order_by("-points", "-buts_marques", "nom")
+    """Teams ranked by points, then goal difference, then goals scored.
+
+    Name is a last, deterministic tie-breaker. Goal difference is computed in
+    SQL so the whole ranking is a single ordered query.
+    """
+    return Equipe.objects.annotate(
+        diff_buts=ExpressionWrapper(F("buts_marques") - F("buts_encaisses"), output_field=IntegerField())
+    ).order_by("-points", "-diff_buts", "-buts_marques", "nom")
