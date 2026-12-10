@@ -21,17 +21,24 @@
         <span class="fw-semibold">Joueurs</span>
         <span class="badge text-bg-secondary">{{ objects|length }}</span>
       </div>
-      {% if objects %}
+      {% if lignes %}
         <div class="table-responsive">
           <table class="table table-hover align-middle mb-0">
             <thead class="table-light">
-              <tr><th>Nom</th><th>Poste</th></tr>
+              <tr><th>Nom</th><th>Poste</th><th style="width: 40%">Équipe</th></tr>
             </thead>
             <tbody>
-              {% for joueur in objects %}
+              {% for joueur, equipe_form in lignes %}
                 <tr>
                   <td class="fw-semibold">{{ joueur.nom }}</td>
                   <td><span class="badge rounded-pill text-bg-light border">{{ joueur.get_poste_display }}</span></td>
+                  <td>
+                    <form method="post" action="{% url 'joueur-changer-equipe' joueur.pk %}" class="d-flex gap-2 js-auto-submit">
+                      {% csrf_token %}
+                      {{ equipe_form.equipe }}
+                      <button type="submit" class="btn btn-sm btn-outline-success js-hide">OK</button>
+                    </form>
+                  </td>
                 </tr>
               {% endfor %}
             </tbody>
@@ -43,4 +50,15 @@
     </div>
   </div>
 </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Progressive enhancement: submit the per-player team dropdown on change.
+  // Without JavaScript, the "OK" button stays visible and does the same.
+  document.querySelectorAll(".js-auto-submit").forEach((form) => {
+    form.querySelector(".js-hide").classList.add("d-none");
+    form.querySelector("select").addEventListener("change", () => form.submit());
+  });
+</script>
 {% endblock %}

@@ -25,11 +25,23 @@
         <div class="table-responsive">
           <table class="table table-hover align-middle mb-0">
             <thead class="table-light">
-              <tr><th>Nom</th><th>Ville</th></tr>
+              <tr><th>Nom</th><th>Ville</th><th style="width: 35%">Effectif</th></tr>
             </thead>
             <tbody>
               {% for equipe in objects %}
-                <tr><td class="fw-semibold">{{ equipe.nom }}</td><td>{{ equipe.ville }}</td></tr>
+                <tr>
+                  <td class="fw-semibold">{{ equipe.nom }}</td>
+                  <td>{{ equipe.ville }}</td>
+                  <td>
+                    <div class="d-flex align-items-center gap-2">
+                      <div class="progress flex-grow-1" style="height: 8px;">
+                        <div class="progress-bar {% if equipe.nb_joueurs >= max_joueurs %}bg-danger{% else %}bg-success{% endif %}"
+                             style="width: {% widthratio equipe.nb_joueurs max_joueurs 100 %}%"></div>
+                      </div>
+                      <small class="text-nowrap {% if equipe.nb_joueurs >= max_joueurs %}text-danger fw-semibold{% endif %}">{{ equipe.nb_joueurs }}/{{ max_joueurs }}</small>
+                    </div>
+                  </td>
+                </tr>
               {% endfor %}
             </tbody>
           </table>

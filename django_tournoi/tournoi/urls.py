@@ -11,5 +11,6 @@ urlpatterns = [
     path("", views.equipes, name="home"),
     path("equipes/", views.equipes, name="equipes"),
     path("joueurs/", views.joueurs, name="joueurs"),
+    path("joueurs/<int:pk>/equipe/", views.joueur_changer_equipe, name="joueur-changer-equipe"),
     path("api/", include(router.urls)),
 ]
