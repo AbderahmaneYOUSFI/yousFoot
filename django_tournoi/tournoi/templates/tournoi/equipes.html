@@ -1,0 +1,43 @@
+{% extends "tournoi/base.html" %}
+{% block title %}Équipes{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="card shadow-sm">
+      <div class="card-header bg-white fw-semibold">Nouvelle équipe</div>
+      <div class="card-body">
+        <form method="post" novalidate>
+          {% include "tournoi/_form_fields.html" %}
+          <button type="submit" class="btn btn-success w-100">Créer l'équipe</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="card shadow-sm">
+      <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <span class="fw-semibold">Équipes</span>
+        <span class="badge text-bg-secondary">{{ equipes|length }}</span>
+      </div>
+      {% if equipes %}
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr><th>Nom</th><th>Ville</th></tr>
+            </thead>
+            <tbody>
+              {% for equipe in equipes %}
+                <tr><td class="fw-semibold">{{ equipe.nom }}</td><td>{{ equipe.ville }}</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="card-body text-muted">Aucune équipe pour le moment. Créez la première avec le formulaire.</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
