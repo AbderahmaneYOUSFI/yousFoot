@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+db.sqlite3
+staticfiles/
+.coverage
+htmlcov/
+.env

@@ -91,9 +91,12 @@ class LimiteScenarioTests(APITestCase):
 class PaginationOrderingTests(APITestCase):
     def test_equipes_api_is_ordered_by_nom(self):
         import warnings
+
+        from django.core.paginator import UnorderedObjectListWarning
+
         for nom in ["Zebra FC", "Alpha FC", "Milan FC"]:
             Equipe.objects.create(nom=nom, ville="X")
         with warnings.catch_warnings():
-            warnings.simplefilter("error")  # UnorderedObjectListWarning would fail the test
+            warnings.simplefilter("error", UnorderedObjectListWarning)
             response = self.client.get(reverse("equipe-list"))
         self.assertEqual([e["nom"] for e in response.data["results"]], ["Alpha FC", "Milan FC", "Zebra FC"])

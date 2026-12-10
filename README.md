@@ -2,13 +2,28 @@
 
 Application web de gestion d'un tournoi de football : équipes, joueurs, matchs et classement.
 
-- **Stack :** Python 3.13, Django 4.2 LTS, Django REST Framework 3.14, Bootstrap 5, SQLite (dev) / PostgreSQL (Docker).
+- **Stack :** Python 3.13, Django 4.2 LTS, Django REST Framework 3.14, Bootstrap 5, SQLite (dev) / PostgreSQL 16 (Docker), gunicorn + whitenoise.
 - **Code :** dossier [`django_tournoi/`](django_tournoi/).
 
 > Django 4.2.30 est utilisé au lieu de 4.2.6 : c'est la même version majeure (Django 4, LTS),
 > avec les correctifs de sécurité et la compatibilité Python 3.13.
 
-## Installation et lancement (local)
+## Lancement avec Docker (recommandé)
+
+Prérequis : Docker et Docker Compose.
+
+```bash
+cp .env.example .env          # optionnel : valeurs par défaut utilisables telles quelles
+docker compose up -d --build  # PostgreSQL 16 + Django (gunicorn) sur http://localhost:8000
+docker compose exec web python manage.py createsuperuser   # accès à /admin/
+docker compose exec web python manage.py test              # 118 tests, sur PostgreSQL
+docker compose down           # arrêt (ajouter -v pour supprimer les données)
+```
+
+Au démarrage, le conteneur `web` attend que PostgreSQL soit prêt (healthcheck), applique les migrations
+et collecte les fichiers statiques (servis par whitenoise). Le conteneur tourne avec un utilisateur non-root.
+
+## Installation et lancement (local, sans Docker)
 
 ```bash
 python -m venv .venv
@@ -47,7 +62,7 @@ python manage.py runserver
 
 ```bash
 cd django_tournoi
-python manage.py test                            # 116 tests
+python manage.py test                            # 118 tests
 coverage run manage.py test && coverage report   # couverture : 99 %
 ```
 
