@@ -78,7 +78,17 @@ class MatchForm(BootstrapFormMixin, forms.ModelForm):
 
 
 class ScoreForm(BootstrapFormMixin, forms.ModelForm):
-    """Inline score entry for one match in the matches table."""
+    """Inline score entry for one match in the matches table.
+
+    Both scores are required here: submitting empty fields must neither claim
+    success nor erase the score of a played match.
+    """
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for name in ("buts_domicile", "buts_exterieur"):
+            self.fields[name].required = True
+            self.fields[name].error_messages["required"] = "Renseignez les deux scores pour enregistrer le résultat."
 
     class Meta:
         model = Match

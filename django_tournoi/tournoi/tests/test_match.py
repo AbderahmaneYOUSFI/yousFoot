@@ -274,6 +274,28 @@ class MatchFrontTests(TestCase):
         match.refresh_from_db()
         self.assertFalse(match.est_joue)
 
+    def test_empty_score_rejected(self):
+        """Submitting the score form with both fields empty must not claim success."""
+        match = Match.objects.create(equipe_domicile=self.nice, equipe_exterieur=self.monaco)
+        response = self.client.post(
+            reverse("match-score", args=[match.pk]), {"buts_domicile": "", "buts_exterieur": ""}, follow=True
+        )
+        self.assertNotContains(response, "Score enregistré")
+        self.assertContains(response, "Renseignez les deux scores", count=1)
+        match.refresh_from_db()
+        self.assertFalse(match.est_joue)
+
+    def test_empty_score_does_not_erase_played_match(self):
+        match = Match.objects.create(
+            equipe_domicile=self.nice, equipe_exterieur=self.monaco, buts_domicile=2, buts_exterieur=1
+        )
+        mettre_a_jour_stats(self.nice, self.monaco)
+        self.client.post(reverse("match-score", args=[match.pk]), {"buts_domicile": "", "buts_exterieur": ""})
+        match.refresh_from_db()
+        self.assertEqual((match.buts_domicile, match.buts_exterieur), (2, 1))
+        self.nice.refresh_from_db()
+        self.assertEqual(self.nice.points, 3)
+
     def test_generate_calendar_button(self):
         response = self.client.post(reverse("matchs-generer"), follow=True)
         self.assertContains(response, "3 match(s) ajouté(s)")

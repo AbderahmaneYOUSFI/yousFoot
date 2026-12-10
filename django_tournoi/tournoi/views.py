@@ -174,9 +174,9 @@ def _list_create_page(request, form_class, queryset, template, url_name, success
 
 
 def _flash_form_errors(request, form):
-    for errors in form.errors.values():
-        for error in errors:
-            messages.error(request, error)
+    # dict.fromkeys: same message on several fields is shown only once.
+    for error in dict.fromkeys(e for errors in form.errors.values() for e in errors):
+        messages.error(request, error)
 
 
 def equipes(request):
