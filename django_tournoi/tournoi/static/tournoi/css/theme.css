@@ -153,7 +153,6 @@ a { text-underline-offset: .2em; }
 .yf-brand {
   display: inline-flex;
   align-items: center;
-  gap: .5rem;
   font-family: var(--yf-font-display);
   font-weight: 700;
   font-size: 1.65rem;
@@ -163,16 +162,7 @@ a { text-underline-offset: .2em; }
 }
 .yf-brand:hover, .yf-brand:focus { color: #FFFFFF; }
 .yf-brand-accent { color: var(--yf-blue-soft); }
-.yf-brand-mark {
-  display: inline-grid;
-  place-items: center;
-  width: 2rem;
-  height: 2rem;
-  border-radius: 50%;
-  font-size: 1rem;
-  background: radial-gradient(circle at 30% 30%, rgba(var(--yf-blue-rgb), .55), rgba(var(--yf-surface-rgb), .9));
-  box-shadow: 0 0 0 1px var(--yf-line-strong), 0 0 18px rgba(var(--yf-blue-rgb), .45);
-}
+
 
 .yf-navbar .nav-link {
   position: relative;
@@ -202,18 +192,26 @@ a { text-underline-offset: .2em; }
 .yf-navbar .nav-link.active::after { transform: scaleX(1); }
 .yf-navbar .nav-link .bi { font-size: .85em; opacity: .8; }
 
-.yf-nav-search { min-width: 15rem; }
-.yf-nav-search .input-group-text,
-.yf-nav-search .form-control {
+/* Navbar search: a single bordered box; icon and input are transparent inside it. */
+.yf-nav-search {
+  min-width: 15rem;
+  flex-wrap: nowrap;
   background-color: rgba(var(--yf-surface-rgb), .7);
-  border-color: var(--yf-line-strong);
+  border: 1px solid var(--yf-line-strong);
+  border-radius: var(--bs-border-radius-sm);
+  transition: border-color var(--yf-speed) var(--yf-ease), box-shadow var(--yf-speed) var(--yf-ease);
 }
-.yf-nav-search .input-group-text { color: var(--yf-text-muted); border-right: 0; }
-.yf-nav-search .form-control { border-left: 0; padding-left: 0; }
-.yf-nav-search .form-control:focus { box-shadow: none; outline: none; }
-.yf-nav-search:focus-within .input-group-text,
-.yf-nav-search:focus-within .form-control { border-color: var(--yf-blue-soft); }
-.yf-nav-search:focus-within { border-radius: var(--bs-border-radius-sm); box-shadow: 0 0 0 .2rem rgba(var(--yf-blue-rgb), .35); }
+.yf-nav-search > .input-group-text,
+.yf-nav-search > .form-control {
+  background: transparent;
+  border: 0;
+  margin: 0 !important;
+  border-radius: 0 !important;
+}
+.yf-nav-search > .input-group-text { color: var(--yf-text-muted); padding-right: .35rem; }
+.yf-nav-search > .form-control { padding-left: .15rem; }
+.yf-nav-search > .form-control:focus { box-shadow: none; outline: none; background: transparent; }
+.yf-nav-search:focus-within { border-color: var(--yf-blue-soft); box-shadow: 0 0 0 .2rem rgba(var(--yf-blue-rgb), .35); }
 
 .navbar-toggler { border-color: var(--yf-line-strong); }
 .navbar-toggler:focus { box-shadow: 0 0 0 .2rem rgba(var(--yf-blue-rgb), .45); }
@@ -497,10 +495,15 @@ a { text-underline-offset: .2em; }
   border-bottom-color: var(--yf-line-strong);
 }
 .table > :not(caption) > * > * { padding: .8rem 1rem; }
-.table-hover > tbody > tr > * { transition: box-shadow var(--yf-speed) var(--yf-ease), color var(--yf-speed) var(--yf-ease); }
-.table-hover > tbody > tr:hover > :first-child {
-  box-shadow: inset 3px 0 0 var(--yf-blue), inset 0 0 0 9999px var(--bs-table-hover-bg);
+/* Row accent bar (hover, leader): a 3px background-image on the first cell.
+   Bootstrap 5.3 paints cell backgrounds with an inset box-shadow, so the bar
+   must NOT use box-shadow, or that cell is rendered differently from the row. */
+.table > tbody > tr > :first-child {
+  background-image: linear-gradient(var(--yf-row-accent, transparent), var(--yf-row-accent, transparent));
+  background-size: 3px 100%;
+  background-repeat: no-repeat;
 }
+.table-hover > tbody > tr:hover { --yf-row-accent: var(--yf-blue); }
 .table > tbody > tr:last-child > * { border-bottom: 0; }
 
 .col-effectif { width: 35%; }
@@ -514,7 +517,7 @@ a { text-underline-offset: .2em; }
   width: 2.1rem;
   height: 2.1rem;
   border-radius: 50%;
-  font-family: var(--yf-font-display);
+  font-family: var(--yf-font-body); /* Inter: 'O' must not look like a zero */
   font-weight: 700;
   font-size: 1.05rem;
   color: #FFFFFF;
@@ -696,11 +699,8 @@ a { text-underline-offset: .2em; }
 .yf-diff-neg { color: var(--yf-text-muted); }
 
 /* Leader row: prestige accent. */
+.table-classement tr.is-leader { --yf-row-accent: var(--yf-gold); }
 .table-classement tr.is-leader > * { --bs-table-bg-state: rgba(var(--yf-gold-rgb), .07); }
-.table-classement tr.is-leader > :first-child,
-.table-hover.table-classement > tbody > tr.is-leader:hover > :first-child {
-  box-shadow: inset 3px 0 0 var(--yf-gold), inset 0 0 0 9999px var(--bs-table-bg-state);
-}
 .table-classement tr.is-leader .yf-rank {
   color: var(--yf-night);
   background: var(--yf-gold);
