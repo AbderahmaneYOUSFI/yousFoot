@@ -1,0 +1,6 @@
+asgiref==3.13.0
+Django==4.2.30
+djangorestframework==3.14.0
+pytz==2026.6
+sqlparse==0.6.1
+tzdata==2026.6

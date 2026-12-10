@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+env/
+
+# Django
+db.sqlite3
+staticfiles/
+.env
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+
+# Scanlitt brief documents (not to be published)
+*.odt
+Tips*.txt
