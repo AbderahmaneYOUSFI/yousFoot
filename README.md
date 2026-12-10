@@ -1,29 +1,79 @@
-# yousFoot — Test technique Scanlitt
+<div align="center">
 
-Application web de gestion d'un tournoi de football : équipes, joueurs, matchs, classement et recherche avancée.
+# yousFoot
+
+**Gestion d'un tournoi de football : équipes, joueurs, matchs, classement et recherche avancée.**
+
+Test technique Scanlitt — développement full stack Python / Django
+
+<br>
+
+![Python](https://img.shields.io/badge/Python-3.13-2563EB?style=flat-square&logo=python&logoColor=white)
+![Django](https://img.shields.io/badge/Django-4.2_LTS-172554?style=flat-square&logo=django&logoColor=white)
+![DRF](https://img.shields.io/badge/DRF-3.14-172554?style=flat-square&logo=django&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-2563EB?style=flat-square&logo=postgresql&logoColor=white)
+![Elasticsearch](https://img.shields.io/badge/Elasticsearch-8.11-172554?style=flat-square&logo=elasticsearch&logoColor=white)
+![Bootstrap](https://img.shields.io/badge/Bootstrap-5.3-2563EB?style=flat-square&logo=bootstrap&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-compose-172554?style=flat-square&logo=docker&logoColor=white)
+![Tests](https://img.shields.io/badge/tests-162_passing-FACC15?style=flat-square&labelColor=080D1A)
+
+<br>
+
+[Démarrage rapide](#démarrage-rapide) ·
+[Fonctionnalités](#fonctionnalités) ·
+[API](#api-rest) ·
+[Tests](#tests) ·
+[Architecture](#architecture) ·
+[Choix techniques](#choix-techniques)
+
+<br>
+
+<img src="docs/screenshots/classement.png" alt="Classement du tournoi" width="100%">
+
+</div>
+
+<br>
+
+## En bref
 
 | | |
 |---|---|
-| **Stack** | Python 3.13 · Django 4.2 LTS · Django REST Framework 3.14 · Bootstrap 5 |
-| **Données** | SQLite (développement) · PostgreSQL 16 (Docker) · Elasticsearch 8.11 (recherche) |
-| **Qualité** | 160 tests (unitaires et d'intégration) · couverture 97 % en local, suite complète verte sur PostgreSQL + Elasticsearch |
-| **Doc API** | Swagger `/api/docs/` · ReDoc `/api/redoc/` · schéma OpenAPI `/api/schema/` |
-| **Code** | [`django_tournoi/`](django_tournoi/) |
+| **Fonctionnel** | Équipes (11 joueurs max), joueurs, matchs (une rencontre par paire), points 3/1/0, classement, recherche tolérante aux fautes |
+| **Interface** | Templates Django + Bootstrap 5, thème sombre sur mesure, résultats de recherche en direct |
+| **API** | REST complète (DRF), filtres, actions personnalisées, documentation Swagger et ReDoc |
+| **Qualité** | 162 tests unitaires et d'intégration, verts sur SQLite et sur PostgreSQL + Elasticsearch |
+| **Déploiement** | `docker compose up` : PostgreSQL, Elasticsearch et Django (gunicorn) en une commande |
 
-## Sommaire
+## Aperçu
 
-1. [Démarrage rapide (Docker)](#démarrage-rapide-docker)
-2. [Lancement local (sans Docker)](#lancement-local-sans-docker)
-3. [Fonctionnalités](#fonctionnalités)
-4. [API REST](#api-rest)
-5. [Tests](#tests)
-6. [Architecture](#architecture)
-7. [Choix techniques](#choix-techniques)
-8. [Écarts assumés par rapport au sujet](#écarts-assumés-par-rapport-au-sujet)
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/equipes.png" alt="Équipes et effectifs"></td>
+    <td width="50%"><img src="docs/screenshots/joueurs.png" alt="Joueurs, postes et affectation"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub><b>Équipes</b> — création par formulaire Django, effectif x/11</sub></td>
+    <td align="center"><sub><b>Joueurs</b> — poste et équipe en menus déroulants</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/recherche.png" alt="Recherche d'équipes et de joueurs"></td>
+    <td width="50%"><img src="docs/screenshots/api-docs.png" alt="Documentation Swagger de l'API"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub><b>Recherche</b> — Elasticsearch, avec repli SQL</sub></td>
+    <td align="center"><sub><b>API</b> — documentation Swagger interactive</sub></td>
+  </tr>
+</table>
 
-## Démarrage rapide (Docker)
+<details>
+<summary><b>Voir la page des matchs</b> (tableau de score, saisie des résultats, calendrier)</summary>
+<br>
+<img src="docs/screenshots/matchs.png" alt="Matchs et saisie des scores" width="100%">
+</details>
 
-Prérequis : Docker et Docker Compose.
+## Démarrage rapide
+
+### Avec Docker (recommandé)
 
 ```bash
 cp .env.example .env          # optionnel : les valeurs par défaut fonctionnent telles quelles
@@ -34,16 +84,17 @@ L'application est disponible sur **http://localhost:8000** (environ 30 s au prem
 
 ```bash
 docker compose exec web python manage.py createsuperuser   # compte pour /admin/
-docker compose exec web python manage.py test              # 160 tests sur PostgreSQL + Elasticsearch
+docker compose exec web python manage.py test              # 162 tests sur PostgreSQL + Elasticsearch
 docker compose logs -f web                                 # logs
 docker compose down                                        # arrêt (ajouter -v pour effacer les données)
 ```
 
-Au démarrage, le conteneur `web` attend que PostgreSQL et Elasticsearch soient prêts (healthchecks),
-applique les migrations, collecte les fichiers statiques (servis par whitenoise) et reconstruit l'index
-de recherche depuis la base. Il tourne avec un utilisateur non-root.
+> [!NOTE]
+> Au démarrage, le conteneur `web` attend que PostgreSQL et Elasticsearch soient prêts (healthchecks),
+> applique les migrations, collecte les fichiers statiques (servis par whitenoise) et reconstruit l'index
+> de recherche depuis la base. Il tourne avec un utilisateur non-root.
 
-## Lancement local (sans Docker)
+### En local (sans Docker)
 
 ```bash
 python -m venv .venv
@@ -56,7 +107,7 @@ python manage.py runserver    # http://127.0.0.1:8000
 ```
 
 Sans Docker, la base est SQLite et la recherche utilise automatiquement des requêtes SQL à la place d'Elasticsearch.
-Variables d'environnement disponibles : voir [`.env.example`](.env.example) (`POSTGRES_*` active PostgreSQL,
+Variables d'environnement : voir [`.env.example`](.env.example) (`POSTGRES_*` active PostgreSQL,
 `ELASTICSEARCH_URL` active Elasticsearch).
 
 ## Fonctionnalités
@@ -71,7 +122,7 @@ Variables d'environnement disponibles : voir [`.env.example`](.env.example) (`PO
 | `/api/` · `/api/docs/` | API REST navigable · documentation Swagger interactive |
 | `/admin/` | Administration Django (les statistiques y restent synchronisées) |
 
-**Règles métier**
+### Règles métier
 
 - Une équipe a un `nom` (50 caractères maximum, unique) et une `ville`, et compte **11 joueurs au maximum**.
 - Un joueur a un `nom` et un `poste` (Gardien, Défenseur, Milieu, Attaquant). Il peut être sans équipe.
@@ -87,18 +138,18 @@ Documentation interactive complète : **http://localhost:8000/api/docs/** (Swagg
 
 | Méthode | Endpoint | Description |
 |---|---|---|
-| GET, POST | `/api/equipes/` | Lister / créer des équipes · `?search=` `?ordering=nom\|ville\|points` |
-| GET, PUT, PATCH, DELETE | `/api/equipes/{id}/` | Détail d'une équipe (effectif et statistiques) |
-| GET | `/api/equipes/{id}/joueurs/` | Action personnalisée : joueurs de l'équipe |
-| GET, POST | `/api/joueurs/` | Lister / créer des joueurs · `?equipe=` `?poste=` `?sans_equipe=true` `?search=` `?ordering=` |
-| GET, PUT, PATCH, DELETE | `/api/joueurs/{id}/` | Détail d'un joueur (transfert via le champ `equipe`) |
-| GET, POST | `/api/matchs/` | Lister / créer des matchs · `?equipe=` `?joue=true\|false` |
-| GET, PUT, PATCH, DELETE | `/api/matchs/{id}/` | Détail d'un match, saisie ou correction du score |
-| POST | `/api/matchs/generer-calendrier/` | Action personnalisée : crée les rencontres manquantes |
-| GET | `/api/classement/` | Classement avec rang et statistiques |
-| GET | `/api/recherche/` | Recherche · `?q=` `?poste=` `?type=equipes\|joueurs` (Elasticsearch, repli SQL) |
+| `GET` `POST` | `/api/equipes/` | Lister / créer des équipes · `?search=` `?ordering=nom\|ville\|points` |
+| `GET` `PUT` `PATCH` `DELETE` | `/api/equipes/{id}/` | Détail d'une équipe (effectif et statistiques) |
+| `GET` | `/api/equipes/{id}/joueurs/` | Action personnalisée : joueurs de l'équipe |
+| `GET` `POST` | `/api/joueurs/` | Lister / créer des joueurs · `?equipe=` `?poste=` `?sans_equipe=true` `?search=` `?ordering=` |
+| `GET` `PUT` `PATCH` `DELETE` | `/api/joueurs/{id}/` | Détail d'un joueur (transfert via le champ `equipe`) |
+| `GET` `POST` | `/api/matchs/` | Lister / créer des matchs · `?equipe=` `?joue=true\|false` |
+| `GET` `PUT` `PATCH` `DELETE` | `/api/matchs/{id}/` | Détail d'un match, saisie ou correction du score |
+| `POST` | `/api/matchs/generer-calendrier/` | Action personnalisée : crée les rencontres manquantes |
+| `GET` | `/api/classement/` | Classement avec rang et statistiques |
+| `GET` | `/api/recherche/` | Recherche · `?q=` `?poste=` `?type=equipes\|joueurs` (Elasticsearch, repli SQL) |
 
-Les erreurs de validation renvoient un code **400** avec un message explicite en français, par exemple :
+Les erreurs de validation renvoient un code **400** avec un message explicite en français :
 
 ```json
 {"equipe": ["L'équipe « OGC Nice » a déjà 11 joueurs (maximum atteint)."]}
@@ -109,13 +160,15 @@ Les erreurs de validation renvoient un code **400** avec un message explicite en
 
 ```bash
 cd django_tournoi
-python manage.py test                            # 160 tests (8 nécessitent Elasticsearch : ignorés hors Docker)
+python manage.py test                            # 162 tests (8 nécessitent Elasticsearch : ignorés hors Docker)
 coverage run manage.py test && coverage report   # couverture
 ```
 
-Dans Docker, les 160 tests passent sur PostgreSQL et Elasticsearch (index de test séparés, préfixés `test_`).
+Dans Docker, les 162 tests passent sur PostgreSQL et Elasticsearch (index de test séparés, préfixés `test_`).
 
-### Traçabilité : exigences du sujet → tests
+<details>
+<summary><b>Traçabilité : chaque exigence du sujet → ses tests</b></summary>
+<br>
 
 | Exigence | Tests (`django_tournoi/tournoi/tests/`) |
 |---|---|
@@ -140,12 +193,15 @@ Dans Docker, les 160 tests passent sur PostgreSQL et Elasticsearch (index de tes
 | Bonus : recherche par noms et postes (Elasticsearch + API DRF) | `test_recherche.py` |
 | Bonus : documentation de l'API, filtres | `test_api_docs_filtres.py` |
 
+</details>
+
 ## Architecture
 
 ```
 .
 ├── docker-compose.yml          # db (PostgreSQL) + elasticsearch + web
 ├── .env.example
+├── docs/screenshots/           # captures du README
 └── django_tournoi/
     ├── Dockerfile, docker-entrypoint.sh
     ├── requirements.txt, requirements-dev.txt
@@ -159,6 +215,7 @@ Dans Docker, les 160 tests passent sur PostgreSQL et Elasticsearch (index de tes
         ├── views.py            # ViewSets DRF + vues front
         ├── forms.py            # formulaires Django (Bootstrap)
         ├── admin.py
+        ├── static/tournoi/css/theme.css   # thème sur mesure (variables CSS Bootstrap)
         ├── templates/tournoi/  # pages Bootstrap 5
         └── tests/              # un fichier par étape du sujet
 ```
@@ -178,6 +235,8 @@ Dans Docker, les 160 tests passent sur PostgreSQL et Elasticsearch (index de tes
   écriture (joueurs ré-indexés si leur équipe change) et tolère accents, fautes de frappe et saisie partielle.
   S'il est indisponible, la recherche bascule sur SQL (`"moteur": "base de données"`) et les écritures
   n'échouent pas. Reconstruction de l'index : `python manage.py search_index --rebuild -f`.
+- **Thème sans étape de build.** Un seul fichier CSS surcharge les variables de Bootstrap 5.3 (mode sombre),
+  avec des contrastes conformes WCAG AA ; aucun framework JS, comme demandé par le sujet.
 - **Performances.** L'effectif des équipes et le classement sont calculés en une requête SQL (`annotate`), sans N+1.
 - **Configuration par variables d'environnement**, prête pour Docker : SQLite par défaut, PostgreSQL si `POSTGRES_DB`
   est défini, Elasticsearch si `ELASTICSEARCH_URL` est défini.
@@ -185,9 +244,12 @@ Dans Docker, les 160 tests passent sur PostgreSQL et Elasticsearch (index de tes
 
 ## Écarts assumés par rapport au sujet
 
-- **Django 4.2.30 au lieu de 4.2.6.** Même version majeure (Django 4, LTS), avec les correctifs de sécurité
-  et la compatibilité Python 3.13.
-- **Départage du classement.** Le sujet demande « points, puis buts marqués ». La **différence de buts** a été ajoutée
-  comme premier critère de départage, comme dans la plupart des championnats :
-  points → différence de buts → buts marqués → nom (ordre stable). Pour revenir strictement au sujet, il suffit
-  de retirer `-diff_buts` dans `services.classement()`.
+> [!IMPORTANT]
+> **Départage du classement.** Le sujet demande « points, puis buts marqués ». La **différence de buts** a été ajoutée
+> comme premier critère de départage, comme dans la plupart des championnats :
+> points → différence de buts → buts marqués → nom (ordre stable). Pour revenir strictement au sujet, il suffit
+> de retirer `-diff_buts` dans `services.classement()`.
+
+> [!NOTE]
+> **Django 4.2.30 au lieu de 4.2.6.** Même version majeure (Django 4, LTS), avec les correctifs de sécurité
+> et la compatibilité Python 3.13.
