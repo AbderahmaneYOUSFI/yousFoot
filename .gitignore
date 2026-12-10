@@ -21,3 +21,6 @@ Tips*.txt
 # Coverage
 .coverage
 htmlcov/
+
+# Claude Code local data (agent worktrees)
+.claude/
