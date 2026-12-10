@@ -2,34 +2,50 @@
 {% block title %}Classement{% endblock %}
 
 {% block content %}
-<div class="card shadow-sm">
-  <div class="card-header bg-white d-flex justify-content-between align-items-center">
-    <span class="fw-semibold">Classement</span>
-    <small class="text-muted">Victoire 3 pts · Nul 1 pt · Défaite 0 pt — départage : différence de buts, puis buts marqués</small>
+<header class="yf-page-head">
+  <p class="yf-eyebrow">Tournoi</p>
+  <h1 class="yf-page-title">Classement</h1>
+</header>
+
+<section class="card yf-card" aria-labelledby="titre-classement">
+  <div class="yf-card-head flex-wrap">
+    <h2 class="yf-card-title" id="titre-classement"><i class="bi bi-bar-chart-steps" aria-hidden="true"></i> Classement</h2>
+    <ul class="yf-legend" aria-label="Barème et critères de départage">
+      <li><strong>Victoire</strong> 3 pts</li>
+      <li><strong>Nul</strong> 1 pt</li>
+      <li><strong>Défaite</strong> 0 pt</li>
+      <li><strong>Départage :</strong> différence de buts, puis buts marqués</li>
+    </ul>
   </div>
   {% if equipes %}
     <div class="table-responsive">
-      <table class="table table-hover align-middle mb-0 text-center">
-        <thead class="table-light">
+      <table class="table table-hover align-middle mb-0 text-center table-classement">
+        <thead>
           <tr>
-            <th>#</th><th class="text-start">Équipe</th>
-            <th title="Matchs joués">J</th><th title="Victoires">G</th><th title="Nuls">N</th><th title="Défaites">P</th>
-            <th title="Buts marqués">BM</th><th title="Buts encaissés">BE</th><th title="Différence de buts">Diff</th>
-            <th>Pts</th>
+            <th scope="col">#</th><th scope="col" class="text-start">Équipe</th>
+            <th scope="col" title="Matchs joués">J</th><th scope="col" title="Victoires">G</th><th scope="col" title="Nuls">N</th><th scope="col" title="Défaites">P</th>
+            <th scope="col" title="Buts marqués">BM</th><th scope="col" title="Buts encaissés">BE</th><th scope="col" title="Différence de buts">Diff</th>
+            <th scope="col" class="yf-col-pts" title="Points">Pts</th>
           </tr>
         </thead>
         <tbody>
           {% for equipe in equipes %}
-            <tr{% if forloop.first and equipe.matchs_joues %} class="table-success"{% endif %}>
-              <td class="text-muted">{{ forloop.counter }}</td>
-              <td class="text-start fw-semibold">{{ equipe.nom }}</td>
+            <tr{% if forloop.first and equipe.matchs_joues %} class="is-leader"{% endif %}>
+              <td><span class="yf-rank">{{ forloop.counter }}</span></td>
+              <td class="text-start">
+                <div class="yf-team-cell">
+                  <span class="yf-monogram" aria-hidden="true">{{ equipe.nom|first|upper }}</span>
+                  <span class="yf-team-name">{{ equipe.nom }}</span>
+                  {% if forloop.first and equipe.matchs_joues %}<span class="badge yf-badge-gold yf-leader-tag">Leader</span>{% endif %}
+                </div>
+              </td>
               <td>{{ equipe.matchs_joues }}</td>
               <td>{{ equipe.victoires }}</td>
               <td>{{ equipe.nuls }}</td>
               <td>{{ equipe.defaites }}</td>
               <td>{{ equipe.buts_marques }}</td>
               <td>{{ equipe.buts_encaisses }}</td>
-              <td>{% if equipe.difference_buts > 0 %}+{% endif %}{{ equipe.difference_buts }}</td>
+              <td{% if equipe.difference_buts < 0 %} class="yf-diff-neg"{% endif %}>{% if equipe.difference_buts > 0 %}+{% endif %}{{ equipe.difference_buts }}</td>
               <td class="fw-bold">{{ equipe.points }}</td>
             </tr>
           {% endfor %}
@@ -37,7 +53,10 @@
       </table>
     </div>
   {% else %}
-    <div class="card-body text-muted">Aucune équipe inscrite.</div>
+    <div class="yf-empty">
+      <i class="bi bi-bar-chart-steps" aria-hidden="true"></i>
+      <p>Aucune équipe inscrite.</p>
+    </div>
   {% endif %}
-</div>
+</section>
 {% endblock %}

@@ -2,41 +2,48 @@
 {% block title %}Joueurs{% endblock %}
 
 {% block content %}
+<header class="yf-page-head">
+  <p class="yf-eyebrow">Tournoi</p>
+  <h1 class="yf-page-title">Joueurs</h1>
+</header>
+
 <div class="row g-4">
   <div class="col-lg-4">
-    <div class="card shadow-sm">
-      <div class="card-header bg-white fw-semibold">Nouveau joueur</div>
+    <section class="card yf-card" aria-labelledby="titre-nouveau-joueur">
+      <div class="yf-card-head">
+        <h2 class="yf-card-title" id="titre-nouveau-joueur"><i class="bi bi-person-plus" aria-hidden="true"></i> Nouveau joueur</h2>
+      </div>
       <div class="card-body">
         <form method="post" novalidate>
           {% include "tournoi/_form_fields.html" %}
-          <button type="submit" class="btn btn-success w-100">Créer le joueur</button>
+          <button type="submit" class="btn btn-primary w-100">Créer le joueur</button>
         </form>
       </div>
-    </div>
+    </section>
   </div>
 
   <div class="col-lg-8">
-    <div class="card shadow-sm">
-      <div class="card-header bg-white d-flex justify-content-between align-items-center">
-        <span class="fw-semibold">Joueurs</span>
-        <span class="badge text-bg-secondary">{{ objects|length }}</span>
+    <section class="card yf-card" aria-labelledby="titre-joueurs">
+      <div class="yf-card-head">
+        <h2 class="yf-card-title" id="titre-joueurs"><i class="bi bi-people" aria-hidden="true"></i> Joueurs</h2>
+        <span class="badge yf-count">{{ objects|length }}</span>
       </div>
       {% if lignes %}
         <div class="table-responsive">
           <table class="table table-hover align-middle mb-0">
-            <thead class="table-light">
-              <tr><th>Nom</th><th>Poste</th><th style="width: 40%">Équipe</th></tr>
+            <thead>
+              <tr><th scope="col">Nom</th><th scope="col">Poste</th><th scope="col" class="col-equipe-joueur">Équipe</th></tr>
             </thead>
             <tbody>
               {% for joueur, equipe_form in lignes %}
                 <tr>
-                  <td class="fw-semibold">{{ joueur.nom }}</td>
-                  <td><span class="badge rounded-pill text-bg-light border">{{ joueur.get_poste_display }}</span></td>
+                  <td class="yf-team-name">{{ joueur.nom }}</td>
+                  <td><span class="yf-poste yf-poste--{{ joueur.poste }}">{{ joueur.get_poste_display }}</span></td>
                   <td>
                     <form method="post" action="{% url 'joueur-changer-equipe' joueur.pk %}" class="d-flex gap-2 js-auto-submit">
                       {% csrf_token %}
-                      {{ equipe_form.equipe }}
-                      <button type="submit" class="btn btn-sm btn-outline-success js-hide">OK</button>
+                      <label class="yf-inline-select"><span class="visually-hidden">Équipe de {{ joueur.nom }}</span>{{ equipe_form.equipe }}</label>
+                      <button type="submit" class="btn btn-sm btn-outline-primary js-hide">OK</button>
                     </form>
                   </td>
                 </tr>
@@ -45,9 +52,12 @@
           </table>
         </div>
       {% else %}
-        <div class="card-body text-muted">Aucun joueur pour le moment.</div>
+        <div class="yf-empty">
+          <i class="bi bi-person" aria-hidden="true"></i>
+          <p>Aucun joueur pour le moment.</p>
+        </div>
       {% endif %}
-    </div>
+    </section>
   </div>
 </div>
 {% endblock %}

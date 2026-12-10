@@ -2,70 +2,83 @@
 {% block title %}Matchs{% endblock %}
 
 {% block content %}
+<header class="yf-page-head">
+  <p class="yf-eyebrow">Tournoi</p>
+  <h1 class="yf-page-title">Matchs</h1>
+</header>
+
 <div class="row g-4">
   <div class="col-lg-4">
-    <div class="card shadow-sm mb-4">
-      <div class="card-header bg-white fw-semibold">Nouveau match</div>
+    <section class="card yf-card yf-cta mb-4" aria-labelledby="titre-calendrier">
+      <div class="card-body position-relative">
+        <div class="d-flex align-items-center gap-3 mb-3">
+          <span class="yf-cta-icon" aria-hidden="true"><i class="bi bi-calendar2-week"></i></span>
+          <h2 class="yf-card-title" id="titre-calendrier">Calendrier</h2>
+        </div>
+        <p class="small text-muted mb-3">Crée les rencontres manquantes pour que chaque équipe affronte toutes les autres une seule fois.</p>
+        <form method="post" action="{% url 'matchs-generer' %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-primary btn-lg w-100"><i class="bi bi-lightning-charge-fill me-1" aria-hidden="true"></i> Générer le calendrier</button>
+        </form>
+      </div>
+    </section>
+    <section class="card yf-card" aria-labelledby="titre-nouveau-match">
+      <div class="yf-card-head">
+        <h2 class="yf-card-title" id="titre-nouveau-match"><i class="bi bi-plus-circle" aria-hidden="true"></i> Nouveau match</h2>
+      </div>
       <div class="card-body">
         <form method="post" novalidate>
           {% include "tournoi/_form_fields.html" %}
-          <button type="submit" class="btn btn-success w-100">Enregistrer le match</button>
+          <button type="submit" class="btn btn-outline-primary w-100">Enregistrer le match</button>
         </form>
       </div>
-    </div>
-    <div class="card shadow-sm">
-      <div class="card-body">
-        <p class="small text-muted mb-2">Crée les rencontres manquantes pour que chaque équipe affronte toutes les autres une seule fois.</p>
-        <form method="post" action="{% url 'matchs-generer' %}">
-          {% csrf_token %}
-          <button type="submit" class="btn btn-outline-success w-100">Générer le calendrier</button>
-        </form>
-      </div>
-    </div>
+    </section>
   </div>
 
   <div class="col-lg-8">
-    <div class="card shadow-sm">
-      <div class="card-header bg-white d-flex justify-content-between align-items-center">
-        <span class="fw-semibold">Matchs</span>
-        <span class="badge text-bg-secondary">{{ lignes|length }}</span>
+    <section class="card yf-card" aria-labelledby="titre-matchs">
+      <div class="yf-card-head">
+        <h2 class="yf-card-title" id="titre-matchs"><i class="bi bi-display" aria-hidden="true"></i> Matchs</h2>
+        <span class="badge yf-count">{{ lignes|length }}</span>
       </div>
       {% if lignes %}
-        <div class="table-responsive">
-          <table class="table align-middle mb-0">
-            <thead class="table-light">
-              <tr><th class="text-end">Domicile</th><th class="text-center" style="width: 190px">Score</th><th>Extérieur</th><th></th></tr>
-            </thead>
-            <tbody>
-              {% for match, score_form in lignes %}
-                <tr>
-                  <td class="text-end fw-semibold">{{ match.equipe_domicile }}</td>
-                  <td>
-                    <form method="post" action="{% url 'match-score' match.pk %}" class="d-flex align-items-center gap-1">
-                      {% csrf_token %}
-                      {{ score_form.buts_domicile }}
-                      <span class="text-muted">–</span>
-                      {{ score_form.buts_exterieur }}
-                      <button type="submit" class="btn btn-sm {% if match.est_joue %}btn-outline-secondary{% else %}btn-success{% endif %}" title="Enregistrer le score">✓</button>
-                    </form>
-                  </td>
-                  <td class="fw-semibold">{{ match.equipe_exterieur }}</td>
-                  <td class="text-end text-nowrap">
-                    {% if not match.est_joue %}<span class="badge text-bg-warning">À jouer</span>{% endif %}
-                    <form method="post" action="{% url 'match-supprimer' match.pk %}" class="d-inline js-confirm" data-confirm="Supprimer ce match ?">
-                      {% csrf_token %}
-                      <button type="submit" class="btn btn-sm btn-outline-danger" title="Supprimer">✕</button>
-                    </form>
-                  </td>
-                </tr>
-              {% endfor %}
-            </tbody>
-          </table>
-        </div>
+        <ul class="yf-fixtures">
+          {% for match, score_form in lignes %}
+            <li class="yf-fixture{% if not match.est_joue %} is-pending{% endif %}">
+              <div class="yf-team yf-team--home">
+                <span class="yf-team-name">{{ match.equipe_domicile }}</span>
+                <span class="yf-monogram" aria-hidden="true">{{ match.equipe_domicile.nom|first|upper }}</span>
+              </div>
+              <form method="post" action="{% url 'match-score' match.pk %}" class="yf-score">
+                {% csrf_token %}
+                <label class="yf-score-field"><span class="visually-hidden">Buts de {{ match.equipe_domicile }}</span>{{ score_form.buts_domicile }}</label>
+                <span class="yf-score-sep" aria-hidden="true">–</span>
+                <label class="yf-score-field"><span class="visually-hidden">Buts de {{ match.equipe_exterieur }}</span>{{ score_form.buts_exterieur }}</label>
+                <button type="submit" class="btn btn-sm {% if match.est_joue %}btn-outline-primary{% else %}btn-primary{% endif %}"
+                        title="Enregistrer le score" aria-label="Enregistrer le score de {{ match.equipe_domicile }} contre {{ match.equipe_exterieur }}"><span aria-hidden="true">✓</span></button>
+              </form>
+              <div class="yf-team yf-team--away">
+                <span class="yf-monogram" aria-hidden="true">{{ match.equipe_exterieur.nom|first|upper }}</span>
+                <span class="yf-team-name">{{ match.equipe_exterieur }}</span>
+              </div>
+              <div class="yf-fixture-meta">
+                {% if not match.est_joue %}<span class="badge yf-badge-gold">À jouer</span>{% endif %}
+                <form method="post" action="{% url 'match-supprimer' match.pk %}" class="d-inline js-confirm" data-confirm="Supprimer ce match ?">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-sm btn-yf-icon" title="Supprimer"
+                          aria-label="Supprimer le match {{ match.equipe_domicile }} contre {{ match.equipe_exterieur }}"><span aria-hidden="true">✕</span></button>
+                </form>
+              </div>
+            </li>
+          {% endfor %}
+        </ul>
       {% else %}
-        <div class="card-body text-muted">Aucun match. Créez-en un ou générez le calendrier.</div>
+        <div class="yf-empty">
+          <i class="bi bi-calendar-x" aria-hidden="true"></i>
+          <p>Aucun match. Créez-en un ou générez le calendrier.</p>
+        </div>
       {% endif %}
-    </div>
+    </section>
   </div>
 </div>
 {% endblock %}

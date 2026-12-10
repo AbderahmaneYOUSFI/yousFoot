@@ -1,0 +1,805 @@
+/* ==========================================================================
+   yousFoot — "night match" theme
+   Bootstrap 5.3 (dark color mode) customised through CSS variables.
+   Palette: night #080D1A · surface #172554 · action #2563EB · prestige #FACC15
+   Only tints/shades/opacities of these four colours are used, plus white,
+   neutral greys, and a discreet red/green for errors, successes and full squads.
+   ========================================================================== */
+
+/* 1. Design tokens
+   -------------------------------------------------------------------------- */
+:root {
+  /* Palette */
+  --yf-night: #080D1A;
+  --yf-night-rgb: 8, 13, 26;
+  --yf-surface: #172554;
+  --yf-surface-rgb: 23, 37, 84;
+  --yf-blue: #2563EB;
+  --yf-blue-rgb: 37, 99, 235;
+  --yf-gold: #FACC15;
+  --yf-gold-rgb: 250, 204, 21;
+
+  /* Derived tones (tints/shades of the palette) */
+  --yf-blue-deep: #2156CC;      /* 85 % blue over night: hover/active of buttons */
+  --yf-blue-light: #3B73ED;     /* 90 % blue + white: input borders (3:1 on cards) */
+  --yf-blue-soft: #87A9F4;      /* 55 % blue + white: links, focus ring (> 6:1) */
+  --yf-blue-pale: #A8C1F7;      /* 40 % blue + white: light badges */
+  --yf-glass: rgba(var(--yf-surface-rgb), .5);
+  --yf-glass-strong: rgba(var(--yf-surface-rgb), .78);
+  --yf-line: rgba(var(--yf-blue-rgb), .22);
+  --yf-line-strong: rgba(var(--yf-blue-rgb), .6);
+  --yf-glow: 0 0 0 1px rgba(var(--yf-blue-rgb), .45), 0 10px 30px -12px rgba(var(--yf-blue-rgb), .55);
+
+  /* Neutral text */
+  --yf-text: #F5F5F5;           /* 15.8:1 on cards */
+  --yf-text-muted: #ABABAB;     /* 6.4:1 on surface */
+  --yf-text-faint: #9A9A9A;     /* placeholders, 5.2:1 on surface */
+
+  /* Status (reserved) */
+  --yf-success: #4ADE80;
+  --yf-success-rgb: 74, 222, 128;
+  --yf-danger: #F87171;
+  --yf-danger-rgb: 248, 113, 113;
+  --yf-danger-solid: #EF4444;
+
+  /* Type & motion */
+  --yf-font-display: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
+  --yf-font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --yf-ease: cubic-bezier(.2, .7, .2, 1);
+  --yf-speed: 200ms;
+  --yf-radius: .875rem;
+}
+
+/* 2. Bootstrap overrides (dark color mode)
+   -------------------------------------------------------------------------- */
+:root[data-bs-theme="dark"],
+[data-bs-theme="dark"] {
+  color-scheme: dark;
+  --bs-font-sans-serif: var(--yf-font-body);
+  --bs-body-font-family: var(--yf-font-body);
+  --bs-body-bg: var(--yf-night);
+  --bs-body-bg-rgb: var(--yf-night-rgb);
+  --bs-body-color: var(--yf-text);
+  --bs-body-color-rgb: 245, 245, 245;
+  --bs-emphasis-color: #FFFFFF;
+  --bs-heading-color: #FFFFFF;
+  --bs-secondary-color: var(--yf-text-muted);
+  --bs-secondary-bg: var(--yf-surface);
+  --bs-tertiary-bg: #101937;
+  --bs-border-color: var(--yf-line);
+  --bs-border-color-translucent: var(--yf-line);
+  --bs-border-radius: .625rem;
+  --bs-border-radius-lg: var(--yf-radius);
+
+  --bs-primary: var(--yf-blue);
+  --bs-primary-rgb: var(--yf-blue-rgb);
+  --bs-primary-text-emphasis: var(--yf-blue-soft);
+  --bs-primary-bg-subtle: rgba(var(--yf-blue-rgb), .15);
+  --bs-primary-border-subtle: var(--yf-line-strong);
+  --bs-warning: var(--yf-gold);
+  --bs-warning-rgb: var(--yf-gold-rgb);
+  --bs-success: var(--yf-success);
+  --bs-success-rgb: var(--yf-success-rgb);
+  --bs-danger: var(--yf-danger-solid);
+  --bs-danger-rgb: 239, 68, 68;
+  --bs-info: var(--yf-blue-soft);
+  --bs-info-rgb: 135, 169, 244;
+
+  --bs-link-color: var(--yf-blue-soft);
+  --bs-link-color-rgb: 135, 169, 244;
+  --bs-link-hover-color: var(--yf-blue-pale);
+  --bs-link-hover-color-rgb: 168, 193, 247;
+
+  --bs-focus-ring-color: rgba(var(--yf-blue-rgb), .5);
+  --bs-form-invalid-color: var(--yf-danger);
+  --bs-form-invalid-border-color: var(--yf-danger);
+  --bs-form-valid-color: var(--yf-success);
+  --bs-form-valid-border-color: var(--yf-success);
+}
+
+/* 3. Base
+   -------------------------------------------------------------------------- */
+html { scroll-behavior: smooth; }
+
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--yf-font-body);
+  background-color: var(--yf-night);
+  /* Floodlight halos: very soft radial blue glows. */
+  background-image:
+    radial-gradient(60rem 30rem at 12% -8%, rgba(var(--yf-blue-rgb), .16), transparent 70%),
+    radial-gradient(50rem 26rem at 92% -4%, rgba(var(--yf-blue-rgb), .10), transparent 70%),
+    radial-gradient(70rem 40rem at 50% 115%, rgba(var(--yf-surface-rgb), .55), transparent 70%);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+}
+
+main { flex: 1 0 auto; }
+
+h1, h2, h3, h4, .yf-display {
+  font-family: var(--yf-font-display);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: #FFFFFF;
+}
+
+a { text-underline-offset: .2em; }
+
+::selection { background: rgba(var(--yf-blue-rgb), .55); color: #FFFFFF; }
+
+/* Visible keyboard focus everywhere. */
+:focus-visible {
+  outline: 2px solid var(--yf-blue-soft);
+  outline-offset: 2px;
+}
+
+.text-muted, .text-body-secondary { color: var(--yf-text-muted) !important; }
+
+.tabular, .table, .yf-score { font-variant-numeric: tabular-nums; }
+
+/* 4. Navbar
+   -------------------------------------------------------------------------- */
+.yf-navbar {
+  background: rgba(var(--yf-night-rgb), .82);
+  backdrop-filter: saturate(140%) blur(12px);
+  -webkit-backdrop-filter: saturate(140%) blur(12px);
+  border-bottom: 1px solid var(--yf-line);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .02), 0 12px 32px -24px rgba(var(--yf-blue-rgb), .8);
+}
+
+.yf-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  font-family: var(--yf-font-display);
+  font-weight: 700;
+  font-size: 1.65rem;
+  letter-spacing: .03em;
+  line-height: 1;
+  color: #FFFFFF;
+}
+.yf-brand:hover, .yf-brand:focus { color: #FFFFFF; }
+.yf-brand-accent { color: var(--yf-blue-soft); }
+.yf-brand-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  font-size: 1rem;
+  background: radial-gradient(circle at 30% 30%, rgba(var(--yf-blue-rgb), .55), rgba(var(--yf-surface-rgb), .9));
+  box-shadow: 0 0 0 1px var(--yf-line-strong), 0 0 18px rgba(var(--yf-blue-rgb), .45);
+}
+
+.yf-navbar .nav-link {
+  position: relative;
+  font-weight: 500;
+  font-size: .925rem;
+  color: var(--yf-text-muted);
+  padding-inline: .8rem !important;
+  transition: color var(--yf-speed) var(--yf-ease);
+}
+.yf-navbar .nav-link:hover,
+.yf-navbar .nav-link:focus-visible { color: #FFFFFF; }
+.yf-navbar .nav-link.active { color: #FFFFFF; font-weight: 600; }
+/* Active link: thin prestige underline. */
+.yf-navbar .nav-link::after {
+  content: "";
+  position: absolute;
+  left: .8rem;
+  right: .8rem;
+  bottom: .15rem;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--yf-gold);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--yf-speed) var(--yf-ease);
+}
+.yf-navbar .nav-link.active::after { transform: scaleX(1); }
+.yf-navbar .nav-link .bi { font-size: .85em; opacity: .8; }
+
+.yf-nav-search { min-width: 15rem; }
+.yf-nav-search .input-group-text,
+.yf-nav-search .form-control {
+  background-color: rgba(var(--yf-surface-rgb), .7);
+  border-color: var(--yf-line-strong);
+}
+.yf-nav-search .input-group-text { color: var(--yf-text-muted); border-right: 0; }
+.yf-nav-search .form-control { border-left: 0; padding-left: 0; }
+.yf-nav-search .form-control:focus { box-shadow: none; outline: none; }
+.yf-nav-search:focus-within .input-group-text,
+.yf-nav-search:focus-within .form-control { border-color: var(--yf-blue-soft); }
+.yf-nav-search:focus-within { border-radius: var(--bs-border-radius-sm); box-shadow: 0 0 0 .2rem rgba(var(--yf-blue-rgb), .35); }
+
+.navbar-toggler { border-color: var(--yf-line-strong); }
+.navbar-toggler:focus { box-shadow: 0 0 0 .2rem rgba(var(--yf-blue-rgb), .45); }
+
+@media (max-width: 991.98px) {
+  .yf-navbar .navbar-collapse { padding-block: .75rem; }
+  .yf-navbar .nav-link::after { left: .8rem; right: auto; width: 1.5rem; }
+  .yf-nav-search { min-width: 0; width: 100%; }
+}
+
+/* 5. Page header & footer
+   -------------------------------------------------------------------------- */
+.yf-page-head { margin-bottom: 1.5rem; }
+.yf-eyebrow {
+  margin: 0 0 .15rem;
+  font-family: var(--yf-font-display);
+  font-weight: 600;
+  font-size: .85rem;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--yf-blue-soft);
+}
+.yf-page-title {
+  margin: 0;
+  font-size: clamp(2rem, 4vw, 2.75rem);
+  line-height: 1;
+}
+.yf-page-lead { margin: .5rem 0 0; color: var(--yf-text-muted); max-width: 48rem; }
+
+.yf-footer {
+  margin-top: 3rem;
+  padding-block: 1.5rem;
+  border-top: 1px solid var(--yf-line);
+  font-size: .85rem;
+  color: var(--yf-text-muted);
+}
+.yf-footer a { color: var(--yf-text-muted); text-decoration: none; }
+.yf-footer a:hover, .yf-footer a:focus-visible { color: #FFFFFF; text-decoration: underline; }
+.yf-footer .yf-brand { font-size: 1.15rem; }
+
+/* 6. Cards (dark glass)
+   -------------------------------------------------------------------------- */
+.yf-card {
+  --bs-card-bg: var(--yf-glass);
+  --bs-card-border-color: var(--yf-line);
+  --bs-card-cap-bg: transparent;
+  --bs-card-border-radius: var(--yf-radius);
+  --bs-card-inner-border-radius: calc(var(--yf-radius) - 1px);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .04) inset, 0 18px 40px -28px rgba(0, 0, 0, .9);
+  transition: border-color var(--yf-speed) var(--yf-ease), box-shadow var(--yf-speed) var(--yf-ease);
+}
+.yf-card:hover,
+.yf-card:focus-within {
+  border-color: var(--yf-line-strong);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .05) inset, var(--yf-glow);
+}
+
+.yf-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--yf-line);
+}
+.yf-card-title {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  font-size: 1.3rem;
+  line-height: 1.1;
+}
+.yf-card-title .bi { color: var(--yf-blue-soft); font-size: 1.05rem; }
+
+.yf-count {
+  font-family: var(--yf-font-display);
+  font-weight: 700;
+  font-size: .95rem;
+  letter-spacing: .04em;
+  min-width: 2rem;
+  padding: .3rem .6rem;
+  border-radius: 999px;
+  color: #FFFFFF;
+  background: rgba(var(--yf-blue-rgb), .2);
+  border: 1px solid var(--yf-line-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Call-to-action card (generate fixtures). */
+.yf-cta {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, rgba(var(--yf-blue-rgb), .26), rgba(var(--yf-surface-rgb), .55));
+  border-color: var(--yf-line-strong);
+}
+.yf-cta::before {
+  content: "";
+  position: absolute;
+  inset: -40% -30% auto auto;
+  width: 14rem;
+  height: 14rem;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(var(--yf-blue-rgb), .35), transparent 70%);
+  pointer-events: none;
+}
+.yf-cta-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: .75rem;
+  font-size: 1.2rem;
+  color: #FFFFFF;
+  background: var(--yf-blue);
+  box-shadow: 0 0 22px rgba(var(--yf-blue-rgb), .6);
+}
+
+/* 7. Buttons
+   -------------------------------------------------------------------------- */
+.btn {
+  font-weight: 600;
+  letter-spacing: .01em;
+  transition: color var(--yf-speed) var(--yf-ease), background-color var(--yf-speed) var(--yf-ease),
+    border-color var(--yf-speed) var(--yf-ease), box-shadow var(--yf-speed) var(--yf-ease),
+    transform var(--yf-speed) var(--yf-ease);
+}
+.btn:focus-visible { outline: 2px solid var(--yf-blue-soft); outline-offset: 2px; }
+
+.btn-primary {
+  --bs-btn-color: #FFFFFF;
+  --bs-btn-bg: var(--yf-blue);
+  --bs-btn-border-color: var(--yf-blue);
+  --bs-btn-hover-color: #FFFFFF;
+  --bs-btn-hover-bg: var(--yf-blue-deep);
+  --bs-btn-hover-border-color: var(--yf-blue-light);
+  --bs-btn-active-color: #FFFFFF;
+  --bs-btn-active-bg: var(--yf-blue-deep);
+  --bs-btn-active-border-color: var(--yf-blue-deep);
+  --bs-btn-disabled-color: #FFFFFF;
+  --bs-btn-disabled-bg: var(--yf-blue);
+  --bs-btn-disabled-border-color: var(--yf-blue);
+  --bs-btn-focus-shadow-rgb: var(--yf-blue-rgb);
+  box-shadow: 0 8px 22px -12px rgba(var(--yf-blue-rgb), .9);
+}
+.btn-primary:hover { box-shadow: 0 0 0 1px rgba(var(--yf-blue-rgb), .4), 0 10px 26px -10px rgba(var(--yf-blue-rgb), 1); }
+
+.btn-outline-primary {
+  --bs-btn-color: var(--yf-blue-soft);
+  --bs-btn-border-color: var(--yf-blue-light);
+  --bs-btn-hover-color: #FFFFFF;
+  --bs-btn-hover-bg: rgba(var(--yf-blue-rgb), .25);
+  --bs-btn-hover-border-color: var(--yf-blue-soft);
+  --bs-btn-active-color: #FFFFFF;
+  --bs-btn-active-bg: rgba(var(--yf-blue-rgb), .35);
+  --bs-btn-active-border-color: var(--yf-blue-soft);
+  --bs-btn-focus-shadow-rgb: var(--yf-blue-rgb);
+}
+
+/* Neutral icon button (delete): quiet until hovered. */
+.btn-yf-icon {
+  --bs-btn-color: var(--yf-text-muted);
+  --bs-btn-bg: transparent;
+  --bs-btn-border-color: var(--yf-line-strong);
+  --bs-btn-hover-color: #FFFFFF;
+  --bs-btn-hover-bg: rgba(var(--yf-surface-rgb), .9);
+  --bs-btn-hover-border-color: var(--yf-blue-soft);
+  --bs-btn-active-color: #FFFFFF;
+  --bs-btn-active-bg: var(--yf-surface);
+  --bs-btn-active-border-color: var(--yf-blue-soft);
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+}
+
+/* 8. Forms
+   -------------------------------------------------------------------------- */
+.form-label {
+  font-size: .8rem;
+  font-weight: 600;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--yf-text-muted);
+  margin-bottom: .35rem;
+}
+
+.form-control,
+.form-select {
+  color: var(--yf-text);
+  background-color: var(--yf-surface);
+  border-color: var(--yf-blue-light);
+  transition: border-color var(--yf-speed) var(--yf-ease), box-shadow var(--yf-speed) var(--yf-ease),
+    background-color var(--yf-speed) var(--yf-ease);
+}
+.form-control::placeholder { color: var(--yf-text-faint); opacity: 1; }
+.form-control:hover:not(:disabled),
+.form-select:hover:not(:disabled) { border-color: var(--yf-blue-soft); }
+/* Fields show focus with a bright border + glow, so the generic outline is not doubled. */
+.form-control:focus,
+.form-select:focus {
+  outline: none;
+  color: #FFFFFF;
+  background-color: #1A2C66;     /* surface lifted toward blue */
+  border-color: var(--yf-blue-soft);
+  box-shadow: 0 0 0 .25rem rgba(var(--yf-blue-rgb), .35), 0 0 22px rgba(var(--yf-blue-rgb), .35);
+}
+.form-control:disabled,
+.form-select:disabled { background-color: rgba(var(--yf-surface-rgb), .45); color: var(--yf-text-faint); }
+.form-select option { background-color: var(--yf-surface); color: var(--yf-text); }
+
+.form-control.is-invalid,
+.form-select.is-invalid {
+  border-color: var(--yf-danger);
+  background-color: rgba(var(--yf-danger-rgb), .08);
+}
+.form-control.is-invalid:focus,
+.form-select.is-invalid:focus { box-shadow: 0 0 0 .25rem rgba(var(--yf-danger-rgb), .3); }
+
+.invalid-feedback {
+  margin-top: .4rem;
+  padding: .35rem .6rem;
+  border-left: 3px solid var(--yf-danger);
+  border-radius: 0 .375rem .375rem 0;
+  background: rgba(var(--yf-danger-rgb), .08);
+  font-size: .85rem;
+  font-weight: 500;
+  color: var(--yf-danger);
+}
+.invalid-feedback .bi { margin-right: .35rem; }
+.form-text { color: var(--yf-text-muted); font-size: .8rem; }
+
+
+/* 9. Alerts (flash messages)
+   -------------------------------------------------------------------------- */
+.alert {
+  --bs-alert-bg: var(--yf-glass-strong);
+  --bs-alert-color: var(--yf-text);
+  --bs-alert-border-color: var(--yf-line);
+  --bs-alert-link-color: #FFFFFF;
+  display: flex;
+  align-items: flex-start;
+  gap: .65rem;
+  border-left: 4px solid var(--yf-accent, var(--yf-blue));
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 12px 30px -20px rgba(0, 0, 0, .9);
+}
+.alert .yf-alert-icon { color: var(--yf-accent, var(--yf-blue-soft)); font-size: 1.1rem; line-height: 1.35; }
+.alert-success { --yf-accent: var(--yf-success); }
+.alert-danger  { --yf-accent: var(--yf-danger); }
+.alert-warning { --yf-accent: var(--yf-gold); }
+.alert-info,
+.alert-debug   { --yf-accent: var(--yf-blue-soft); }
+.alert-dismissible .btn-close { padding: 1.05rem 1rem; }
+
+/* 10. Tables
+   -------------------------------------------------------------------------- */
+.table {
+  --bs-table-bg: transparent;
+  --bs-table-color: var(--yf-text);
+  --bs-table-border-color: var(--yf-line);
+  --bs-table-hover-bg: rgba(var(--yf-blue-rgb), .14);
+  --bs-table-hover-color: #FFFFFF;
+  --bs-table-striped-bg: rgba(255, 255, 255, .025);
+}
+.table > thead {
+  --bs-table-bg: var(--yf-surface);
+  --bs-table-color: var(--yf-text-muted);
+}
+.table > thead th {
+  font-family: var(--yf-font-display);
+  font-weight: 600;
+  font-size: .9rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  border-bottom-color: var(--yf-line-strong);
+}
+.table > :not(caption) > * > * { padding: .8rem 1rem; }
+.table-hover > tbody > tr > * { transition: box-shadow var(--yf-speed) var(--yf-ease), color var(--yf-speed) var(--yf-ease); }
+.table-hover > tbody > tr:hover > :first-child {
+  box-shadow: inset 3px 0 0 var(--yf-blue), inset 0 0 0 9999px var(--bs-table-hover-bg);
+}
+.table > tbody > tr:last-child > * { border-bottom: 0; }
+
+.col-effectif { width: 35%; }
+.col-equipe-joueur { width: 40%; }
+
+/* Team monogram (first letter in a ring). */
+.yf-monogram {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 50%;
+  font-family: var(--yf-font-display);
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: #FFFFFF;
+  background: linear-gradient(145deg, rgba(var(--yf-blue-rgb), .5), var(--yf-surface));
+  box-shadow: 0 0 0 1px var(--yf-line-strong);
+}
+.yf-team-cell { display: flex; align-items: center; gap: .75rem; }
+.yf-team-name { font-weight: 600; color: #FFFFFF; }
+
+/* Squad size bar (x/11). */
+.yf-progress {
+  --bs-progress-height: .5rem;
+  --bs-progress-bg: rgba(255, 255, 255, .08);
+  --bs-progress-border-radius: 999px;
+  --bs-progress-bar-transition: width .25s var(--yf-ease);
+}
+.yf-progress .progress-bar.bg-primary {
+  background: linear-gradient(90deg, var(--yf-blue), var(--yf-blue-soft)) !important;
+  box-shadow: 0 0 12px rgba(var(--yf-blue-rgb), .6);
+}
+.yf-progress .progress-bar.bg-danger { background-color: var(--yf-danger-solid) !important; }
+.yf-effectif { font-family: var(--yf-font-display); font-weight: 600; font-size: 1rem; letter-spacing: .03em; }
+.yf-effectif.text-danger { color: var(--yf-danger) !important; }
+
+/* 11. Badges
+   -------------------------------------------------------------------------- */
+.badge { font-weight: 600; letter-spacing: .03em; }
+
+.yf-badge-gold {
+  color: var(--yf-night);
+  background: var(--yf-gold);
+  font-family: var(--yf-font-display);
+  font-size: .82rem;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  box-shadow: 0 0 14px rgba(var(--yf-gold-rgb), .35);
+}
+
+/* Position badges: one palette-derived variant per position. */
+.yf-poste {
+  display: inline-block;
+  padding: .3em .75em;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font-size: .75rem;
+  font-weight: 600;
+  letter-spacing: .04em;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.yf-poste--gardien   { color: var(--yf-gold); border-color: rgba(var(--yf-gold-rgb), .7); background: rgba(var(--yf-gold-rgb), .08); }
+.yf-poste--defenseur { color: var(--yf-blue-pale); border-color: var(--yf-line-strong); background: var(--yf-surface); }
+.yf-poste--milieu    { color: #FFFFFF; border-color: var(--yf-blue); background: var(--yf-blue); }
+.yf-poste--attaquant { color: var(--yf-night); border-color: var(--yf-blue-pale); background: var(--yf-blue-pale); }
+
+/* Inline team dropdown (players table). */
+.yf-inline-select { flex: 1 1 auto; min-width: 0; margin: 0; }
+.yf-inline-select .form-select { padding-block: .3rem; font-size: .875rem; }
+
+/* 12. Fixtures as scoreboards
+   -------------------------------------------------------------------------- */
+.yf-fixtures { margin: 0; padding: 0; list-style: none; }
+.yf-fixture {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto;
+  grid-template-areas: "home score away meta";
+  align-items: center;
+  gap: .75rem 1rem;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--yf-line);
+  transition: background-color var(--yf-speed) var(--yf-ease), box-shadow var(--yf-speed) var(--yf-ease);
+}
+.yf-fixture:last-child { border-bottom: 0; }
+.yf-fixture:hover,
+.yf-fixture:focus-within {
+  background-color: rgba(var(--yf-blue-rgb), .08);
+  box-shadow: inset 3px 0 0 var(--yf-blue);
+}
+.yf-fixture .yf-team { display: flex; align-items: center; gap: .65rem; min-width: 0; }
+.yf-fixture .yf-team-name {
+  font-family: var(--yf-font-display);
+  font-size: 1.2rem;
+  letter-spacing: .03em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+.yf-team--home { grid-area: home; justify-content: flex-end; text-align: right; }
+.yf-team--away { grid-area: away; }
+.yf-fixture-meta { grid-area: meta; display: flex; align-items: center; justify-content: flex-end; gap: .5rem; }
+
+.yf-score {
+  grid-area: score;
+  display: flex;
+  align-items: center;
+  gap: .35rem;
+  padding: .3rem;
+  border-radius: .75rem;
+  background: var(--yf-night);
+  box-shadow: 0 0 0 1px var(--yf-line-strong), inset 0 2px 10px rgba(0, 0, 0, .6);
+}
+.yf-score-field { margin: 0; }
+.yf-score .form-control {
+  width: 3.25rem;
+  height: 3rem;
+  padding: 0;
+  font-family: var(--yf-font-display);
+  font-weight: 700;
+  font-size: 1.85rem;
+  line-height: 1;
+  text-align: center;
+  color: #FFFFFF;
+  background-color: var(--yf-surface);
+  border-color: var(--yf-blue-light);
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+.yf-score .form-control::-webkit-outer-spin-button,
+.yf-score .form-control::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.yf-score .form-control:placeholder-shown { color: var(--yf-text-faint); }
+.yf-score-sep { font-family: var(--yf-font-display); font-size: 1.5rem; font-weight: 700; color: var(--yf-text-muted); }
+.yf-score .btn { width: 2.25rem; height: 2.25rem; padding: 0; display: inline-grid; place-items: center; margin-left: .15rem; }
+
+@media (max-width: 767.98px) {
+  .yf-fixture {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    grid-template-areas: "home score away" "meta meta meta";
+    padding: 1rem;
+  }
+  .yf-fixture .yf-monogram { display: none; }
+  .yf-fixture .yf-team-name { font-size: 1.05rem; }
+  .yf-fixture-meta { justify-content: center; }
+  .yf-score .form-control { width: 2.6rem; height: 2.6rem; font-size: 1.5rem; }
+}
+
+/* 13. Standings
+   -------------------------------------------------------------------------- */
+.yf-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: .78rem;
+  color: var(--yf-text-muted);
+}
+.yf-legend li {
+  padding: .25rem .6rem;
+  border-radius: 999px;
+  border: 1px solid var(--yf-line);
+  background: rgba(var(--yf-surface-rgb), .5);
+}
+.yf-legend strong { color: #FFFFFF; font-weight: 600; }
+
+.table-classement tbody tr:nth-child(even) > * { --bs-table-bg-type: rgba(255, 255, 255, .025); }
+.table-classement td { font-variant-numeric: tabular-nums; }
+.table-classement .yf-col-pts { color: #FFFFFF; background-color: #1B3881; } /* 30 % blue over surface */
+.table-classement td.fw-bold {
+  font-family: var(--yf-font-display);
+  font-size: 1.35rem;
+  font-weight: 700 !important;
+  letter-spacing: .02em;
+  color: #FFFFFF;
+  background-color: rgba(var(--yf-blue-rgb), .12);
+}
+.yf-rank {
+  display: inline-grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 50%;
+  font-family: var(--yf-font-display);
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--yf-text);
+  background: var(--yf-surface);
+  box-shadow: 0 0 0 1px var(--yf-line-strong);
+}
+.yf-diff-neg { color: var(--yf-text-muted); }
+
+/* Leader row: prestige accent. */
+.table-classement tr.is-leader > * { --bs-table-bg-state: rgba(var(--yf-gold-rgb), .07); }
+.table-classement tr.is-leader > :first-child,
+.table-hover.table-classement > tbody > tr.is-leader:hover > :first-child {
+  box-shadow: inset 3px 0 0 var(--yf-gold), inset 0 0 0 9999px var(--bs-table-bg-state);
+}
+.table-classement tr.is-leader .yf-rank {
+  color: var(--yf-night);
+  background: var(--yf-gold);
+  box-shadow: 0 0 16px rgba(var(--yf-gold-rgb), .5);
+}
+.table-classement tr.is-leader td.fw-bold { color: var(--yf-gold); }
+.yf-leader-tag { margin-left: .5rem; vertical-align: middle; }
+
+/* 14. Search
+   -------------------------------------------------------------------------- */
+.yf-search-hero .card-body { padding: clamp(1.25rem, 3vw, 2rem); }
+.yf-search-input { position: relative; }
+.yf-search-input .bi {
+  position: absolute;
+  top: 50%;
+  left: 1.1rem;
+  transform: translateY(-50%);
+  font-size: 1.25rem;
+  color: var(--yf-blue-soft);
+  pointer-events: none;
+}
+.yf-search-input .form-control {
+  padding: .9rem 1rem .9rem 3.1rem;
+  font-size: 1.15rem;
+  border-radius: .75rem;
+}
+.yf-search-hero .form-select { padding-block: .9rem; border-radius: .75rem; }
+.yf-search-hero .btn-lg { padding-block: .9rem; border-radius: .75rem; }
+
+#search-engine:empty { display: none; }
+.yf-engine {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  margin-left: .35rem;
+  padding: .2rem .6rem;
+  border-radius: 999px;
+  font-size: .75rem;
+  color: var(--yf-text-muted);
+  background: rgba(var(--yf-surface-rgb), .8);
+  border: 1px solid var(--yf-line);
+}
+.yf-engine::before {
+  content: "";
+  width: .45rem;
+  height: .45rem;
+  border-radius: 50%;
+  background: var(--yf-blue-soft);
+  box-shadow: 0 0 8px var(--yf-blue);
+}
+.yf-engine strong { color: #FFFFFF; font-weight: 600; }
+
+.list-group {
+  --bs-list-group-bg: transparent;
+  --bs-list-group-color: var(--yf-text);
+  --bs-list-group-border-color: var(--yf-line);
+}
+.yf-results .list-group-item {
+  padding: .8rem 1.25rem;
+  transition: background-color var(--yf-speed) var(--yf-ease), box-shadow var(--yf-speed) var(--yf-ease);
+}
+.yf-results .list-group-item:not(.yf-empty-item):hover {
+  background-color: rgba(var(--yf-blue-rgb), .1);
+  box-shadow: inset 3px 0 0 var(--yf-blue);
+}
+
+/* 15. Empty states
+   -------------------------------------------------------------------------- */
+.yf-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .5rem;
+  padding: 2.75rem 1.5rem;
+  text-align: center;
+  color: var(--yf-text-muted);
+}
+.yf-empty .bi {
+  display: inline-grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 50%;
+  font-size: 1.5rem;
+  color: var(--yf-blue-soft);
+  background: rgba(var(--yf-blue-rgb), .12);
+  box-shadow: 0 0 0 1px var(--yf-line), 0 0 30px rgba(var(--yf-blue-rgb), .25);
+}
+.yf-empty p { margin: 0; max-width: 28rem; }
+.yf-empty-item { color: var(--yf-text-muted); font-style: italic; }
+.yf-empty-item .bi { color: var(--yf-blue-soft); margin-right: .35rem; font-style: normal; }
+
+/* 16. Motion preferences
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}

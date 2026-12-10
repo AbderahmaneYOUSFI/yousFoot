@@ -2,59 +2,78 @@
 {% block title %}Recherche{% endblock %}
 
 {% block content %}
-<div class="card shadow-sm mb-4">
+<header class="yf-page-head">
+  <p class="yf-eyebrow">Tournoi</p>
+  <h1 class="yf-page-title">Recherche</h1>
+</header>
+
+<section class="card yf-card yf-search-hero mb-4" aria-label="Formulaire de recherche">
   <div class="card-body">
-    <form method="get" id="search-form" class="row g-2 align-items-end" novalidate>
-      <div class="col-md-5">
+    <form method="get" id="search-form" class="row g-3 align-items-end" novalidate>
+      <div class="col-12">
         <label for="{{ form.q.id_for_label }}" class="form-label">{{ form.q.label }}</label>
-        {{ form.q }}
+        <div class="yf-search-input">
+          <i class="bi bi-search" aria-hidden="true"></i>
+          {{ form.q }}
+        </div>
       </div>
-      <div class="col-md-2">
+      <div class="col-sm-6 col-md-4">
         <label for="{{ form.type.id_for_label }}" class="form-label">{{ form.type.label }}</label>
         {{ form.type }}
       </div>
-      <div class="col-md-3">
+      <div class="col-sm-6 col-md-5">
         <label for="{{ form.poste.id_for_label }}" class="form-label">{{ form.poste.label }}</label>
         {{ form.poste }}
       </div>
-      <div class="col-md-2 d-grid">
-        <button type="submit" class="btn btn-success">Rechercher</button>
+      <div class="col-md-3 d-grid">
+        <button type="submit" class="btn btn-primary btn-lg">Rechercher</button>
       </div>
     </form>
-    <div class="form-text mt-2">
+    <div class="form-text mt-3">
       Recherche tolérante aux fautes et aux accents (ex. « mbape »), et dès les premières lettres (ex. « nic »).
-      <span id="search-engine">{% if resultats %}Moteur : <strong>{{ resultats.moteur }}</strong>.{% endif %}</span>
+      <span id="search-engine" class="yf-engine" aria-live="polite">{% if resultats %}Moteur : <strong>{{ resultats.moteur }}</strong>.{% endif %}</span>
     </div>
   </div>
-</div>
+</section>
 
-<div class="row g-4" id="search-results">
+<div class="row g-4 yf-results" id="search-results">
   <div id="card-equipes" class="col-lg-5{% if type == 'joueurs' %} d-none{% endif %}">
-    <div class="card shadow-sm">
-      <div class="card-header bg-white fw-semibold">Équipes <span class="badge text-bg-secondary" id="count-equipes">{{ resultats.equipes|length|default:0 }}</span></div>
+    <section class="card yf-card h-100" aria-labelledby="titre-res-equipes">
+      <div class="yf-card-head">
+        <h2 class="yf-card-title" id="titre-res-equipes"><i class="bi bi-shield" aria-hidden="true"></i> Équipes</h2>
+        <span class="badge yf-count" id="count-equipes">{{ resultats.equipes|length|default:0 }}</span>
+      </div>
       <ul class="list-group list-group-flush" id="list-equipes">
         {% for equipe in resultats.equipes %}
-          <li class="list-group-item"><span class="fw-semibold">{{ equipe.nom }}</span> <small class="text-muted">· {{ equipe.ville }}</small></li>
-        {% empty %}
-          <li class="list-group-item text-muted">Aucune équipe.</li>
-        {% endfor %}
-      </ul>
-    </div>
-  </div>
-  <div id="card-joueurs" class="col-lg-7{% if type == 'equipes' %} d-none{% endif %}">
-    <div class="card shadow-sm">
-      <div class="card-header bg-white fw-semibold">Joueurs <span class="badge text-bg-secondary" id="count-joueurs">{{ resultats.joueurs|length|default:0 }}</span></div>
-      <ul class="list-group list-group-flush" id="list-joueurs">
-        {% for joueur in resultats.joueurs %}
-          <li class="list-group-item d-flex justify-content-between">
-            <span><span class="fw-semibold">{{ joueur.nom }}</span> <span class="badge rounded-pill text-bg-light border">{{ joueur.get_poste_display }}</span></span>
-            <small class="text-muted">{{ joueur.equipe.nom|default:"Sans équipe" }}</small>
+          <li class="list-group-item">
+            <div class="yf-team-cell">
+              <span class="yf-monogram" aria-hidden="true">{{ equipe.nom|first|upper }}</span>
+              <span><span class="yf-team-name">{{ equipe.nom }}</span> <small class="text-muted">· {{ equipe.ville }}</small></span>
+            </div>
           </li>
         {% empty %}
-          <li class="list-group-item text-muted">Aucun joueur.</li>
+          <li class="list-group-item yf-empty-item"><i class="bi bi-search" aria-hidden="true"></i>Aucune équipe.</li>
         {% endfor %}
       </ul>
-    </div>
+    </section>
+  </div>
+  <div id="card-joueurs" class="col-lg-7{% if type == 'equipes' %} d-none{% endif %}">
+    <section class="card yf-card h-100" aria-labelledby="titre-res-joueurs">
+      <div class="yf-card-head">
+        <h2 class="yf-card-title" id="titre-res-joueurs"><i class="bi bi-people" aria-hidden="true"></i> Joueurs</h2>
+        <span class="badge yf-count" id="count-joueurs">{{ resultats.joueurs|length|default:0 }}</span>
+      </div>
+      <ul class="list-group list-group-flush" id="list-joueurs">
+        {% for joueur in resultats.joueurs %}
+          <li class="list-group-item d-flex justify-content-between align-items-center gap-2">
+            <span><span class="yf-team-name">{{ joueur.nom }}</span> <span class="yf-poste yf-poste--{{ joueur.poste }}">{{ joueur.get_poste_display }}</span></span>
+            <small class="text-muted text-end">{{ joueur.equipe.nom|default:"Sans équipe" }}</small>
+          </li>
+        {% empty %}
+          <li class="list-group-item yf-empty-item"><i class="bi bi-search" aria-hidden="true"></i>Aucun joueur.</li>
+        {% endfor %}
+      </ul>
+    </section>
   </div>
 </div>
 {% endblock %}
@@ -79,7 +98,7 @@
     const fill = (id, items, render, empty) => {
       document.getElementById(id).innerHTML = items.length
         ? items.map(render).join("")
-        : `<li class="list-group-item text-muted">${empty}</li>`;
+        : `<li class="list-group-item yf-empty-item"><i class="bi bi-search" aria-hidden="true"></i>${esc(empty)}</li>`;
     };
     let timer, controller;
 
@@ -100,10 +119,10 @@
         document.getElementById("count-equipes").textContent = data.equipes.length;
         document.getElementById("count-joueurs").textContent = data.joueurs.length;
         fill("list-equipes", data.equipes,
-          (e) => `<li class="list-group-item"><span class="fw-semibold">${esc(e.nom)}</span> <small class="text-muted">· ${esc(e.ville)}</small></li>`,
+          (e) => `<li class="list-group-item"><div class="yf-team-cell"><span class="yf-monogram" aria-hidden="true">${esc(String(e.nom ?? "").charAt(0).toUpperCase())}</span><span><span class="yf-team-name">${esc(e.nom)}</span> <small class="text-muted">· ${esc(e.ville)}</small></span></div></li>`,
           "Aucune équipe.");
         fill("list-joueurs", data.joueurs,
-          (j) => `<li class="list-group-item d-flex justify-content-between"><span><span class="fw-semibold">${esc(j.nom)}</span> <span class="badge rounded-pill text-bg-light border">${esc(j.poste_display)}</span></span><small class="text-muted">${esc(j.equipe_nom || "Sans équipe")}</small></li>`,
+          (j) => `<li class="list-group-item d-flex justify-content-between align-items-center gap-2"><span><span class="yf-team-name">${esc(j.nom)}</span> <span class="yf-poste yf-poste--${esc(j.poste)}">${esc(j.poste_display)}</span></span><small class="text-muted text-end">${esc(j.equipe_nom || "Sans équipe")}</small></li>`,
           "Aucun joueur.");
       } catch (err) {
         if (err.name !== "AbortError") console.error(err);
