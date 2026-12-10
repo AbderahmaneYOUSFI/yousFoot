@@ -606,7 +606,8 @@ a { text-underline-offset: .2em; }
 }
 .yf-team--home { grid-area: home; justify-content: flex-end; text-align: right; }
 .yf-team--away { grid-area: away; }
-.yf-fixture-meta { grid-area: meta; display: flex; align-items: center; justify-content: flex-end; gap: .5rem; }
+/* Fixed width so the score column lines up whether or not the "À jouer" badge is shown. */
+.yf-fixture-meta { grid-area: meta; display: flex; align-items: center; justify-content: flex-end; gap: .5rem; min-width: 7.5rem; }
 
 .yf-score {
   grid-area: score;

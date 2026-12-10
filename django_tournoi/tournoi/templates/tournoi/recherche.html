@@ -31,7 +31,7 @@
     </form>
     <div class="form-text mt-3">
       Recherche tolérante aux fautes et aux accents (ex. « mbape »), et dès les premières lettres (ex. « nic »).
-      <span id="search-engine" class="yf-engine" aria-live="polite">{% if resultats %}Moteur : <strong>{{ resultats.moteur }}</strong>.{% endif %}</span>
+      <span id="search-engine" class="yf-engine" aria-live="polite">{% if resultats %}Moteur : <strong>{{ resultats.moteur }}</strong>{% endif %}</span>
     </div>
   </div>
 </section>
@@ -115,7 +115,7 @@
         const response = await fetch(`/api/recherche/?${params}`, { signal: controller.signal, headers: { Accept: "application/json" } });
         if (!response.ok) return;
         const data = await response.json();
-        document.getElementById("search-engine").innerHTML = `Moteur : <strong>${esc(data.moteur)}</strong>.`;
+        document.getElementById("search-engine").innerHTML = `Moteur : <strong>${esc(data.moteur)}</strong>`;
         document.getElementById("count-equipes").textContent = data.equipes.length;
         document.getElementById("count-joueurs").textContent = data.joueurs.length;
         fill("list-equipes", data.equipes,
