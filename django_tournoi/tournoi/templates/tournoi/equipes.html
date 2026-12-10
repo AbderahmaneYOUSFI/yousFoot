@@ -19,16 +19,16 @@
     <div class="card shadow-sm">
       <div class="card-header bg-white d-flex justify-content-between align-items-center">
         <span class="fw-semibold">Équipes</span>
-        <span class="badge text-bg-secondary">{{ equipes|length }}</span>
+        <span class="badge text-bg-secondary">{{ objects|length }}</span>
       </div>
-      {% if equipes %}
+      {% if objects %}
         <div class="table-responsive">
           <table class="table table-hover align-middle mb-0">
             <thead class="table-light">
               <tr><th>Nom</th><th>Ville</th></tr>
             </thead>
             <tbody>
-              {% for equipe in equipes %}
+              {% for equipe in objects %}
                 <tr><td class="fw-semibold">{{ equipe.nom }}</td><td>{{ equipe.ville }}</td></tr>
               {% endfor %}
             </tbody>

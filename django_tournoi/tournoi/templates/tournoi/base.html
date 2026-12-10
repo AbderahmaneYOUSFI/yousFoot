@@ -17,6 +17,7 @@
         <ul class="navbar-nav">
           {% with name=request.resolver_match.url_name %}
           <li class="nav-item"><a class="nav-link {% if name == 'equipes' or name == 'home' %}active{% endif %}" href="{% url 'equipes' %}">Équipes</a></li>
+          <li class="nav-item"><a class="nav-link {% if name == 'joueurs' %}active{% endif %}" href="{% url 'joueurs' %}">Joueurs</a></li>
           {% endwith %}
           <li class="nav-item"><a class="nav-link" href="/api/">API</a></li>
         </ul>

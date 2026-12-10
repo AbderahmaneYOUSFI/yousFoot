@@ -1,6 +1,6 @@
 from django import forms
 
-from .models import Equipe
+from .models import Equipe, Joueur
 
 
 class BootstrapFormMixin:
@@ -29,3 +29,10 @@ class EquipeForm(BootstrapFormMixin, forms.ModelForm):
             "nom": forms.TextInput(attrs={"placeholder": "Ex. OGC Nice"}),
             "ville": forms.TextInput(attrs={"placeholder": "Ex. Nice"}),
         }
+
+
+class JoueurForm(BootstrapFormMixin, forms.ModelForm):
+    class Meta:
+        model = Joueur
+        fields = ["nom", "poste"]  # "poste" renders as a <select> (model choices)
+        widgets = {"nom": forms.TextInput(attrs={"placeholder": "Ex. Hugo Lloris"})}

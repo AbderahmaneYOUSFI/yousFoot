@@ -5,9 +5,11 @@ from . import views
 
 router = DefaultRouter()
 router.register("equipes", views.EquipeViewSet, basename="equipe")
+router.register("joueurs", views.JoueurViewSet, basename="joueur")
 
 urlpatterns = [
     path("", views.equipes, name="home"),
     path("equipes/", views.equipes, name="equipes"),
+    path("joueurs/", views.joueurs, name="joueurs"),
     path("api/", include(router.urls)),
 ]
