@@ -1,0 +1,36 @@
+# Render Blueprint: Django web service (Docker) + managed PostgreSQL.
+# Elasticsearch is not provisioned: search falls back to SQL.
+databases:
+  - name: tournoi-db
+    plan: free
+    databaseName: tournoi
+    user: tournoi
+
+services:
+  - type: web
+    name: tournoi
+    runtime: docker
+    plan: free
+    rootDir: django_tournoi
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /
+    envVars:
+      - key: DJANGO_DEBUG
+        value: "0"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_ALLOWED_HOSTS
+        value: localhost
+      - key: WEB_CONCURRENCY
+        value: "2"
+      - key: POSTGRES_DB
+        fromDatabase: { name: tournoi-db, property: database }
+      - key: POSTGRES_USER
+        fromDatabase: { name: tournoi-db, property: user }
+      - key: POSTGRES_PASSWORD
+        fromDatabase: { name: tournoi-db, property: password }
+      - key: POSTGRES_HOST
+        fromDatabase: { name: tournoi-db, property: host }
+      - key: POSTGRES_PORT
+        fromDatabase: { name: tournoi-db, property: port }
