@@ -19,6 +19,12 @@ Test technique Scanlitt — développement full stack Python / Django
 
 <br>
 
+**[Démo en ligne](https://tournoi-snw9.onrender.com/)** · [API (Swagger)](https://tournoi-snw9.onrender.com/api/docs/)
+
+<sub>Hébergé sur l'offre gratuite de Render : le premier chargement peut prendre ~30 s.</sub>
+
+<br>
+
 [Démarrage rapide](#démarrage-rapide) ·
 [Fonctionnalités](#fonctionnalités) ·
 [API](#api-rest) ·
